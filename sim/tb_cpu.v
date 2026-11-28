@@ -23,32 +23,38 @@ module tb_cpu;
         u_game.cpu_active=1; u_game.cpu_y=13; u_game.cpu_x=336; u_game.cpu_timer=7;
         frame_tick=1;
         #40 frame_tick=0;
+        #160;
         #1 if (u_game.cpu_y!=12 || cpu_x!=336 || state!=1) $display("FAIL pursue up");
         // Obstacle directly ahead: choose a lateral detour, not the tree.
         u_game.cpu_y=13; u_game.cpu_x=336; u_game.cpu_timer=7;
         u_game.kind[12]=0; u_game.mask[12]=20'h00400;
         frame_tick=1;
         #40 frame_tick=0;
+        #160;
         #1 if (u_game.cpu_y!=13 || (cpu_x!=304 && cpu_x!=368)) $display("FAIL tree detour");
         // Paused CPU should remain stationary.
         command=5'h1D; frame_tick=1;
         #40 frame_tick=0; command=0;
+        #160;
         #1 if (state!=2 || cpu_visible) $display("FAIL pause");
         frame_tick=1;
-        #400 frame_tick=0;
+        #40 frame_tick=0;
+        #160;
         #1 if (u_game.cpu_y!=13 || (cpu_x!=304 && cpu_x!=368)) $display("FAIL pause freeze");
         command=5'h1B; frame_tick=1;
         #40 frame_tick=0; command=0;
+        #160;
         #1 if (state!=1 || !cpu_visible) $display("FAIL resume");
         // Touch player: record the score and set capture reason.
         u_game.cpu_y=11; u_game.cpu_x=336; u_game.cpu_timer=7;
-        #1 if (!u_game.cpu_caught) $display("FAIL catch combinational");
         frame_tick=1;
         #40 frame_tick=0;
+        #160;
         #1 if (state!=3 || !caught) $display("FAIL capture state");
         // Restart same mode; clear capture and CPU state.
         command=5'h1C; frame_tick=1;
         #40 frame_tick=0; command=0;
+        #160;
         #1 if (state!=1 || difficulty!=1 || caught || cpu_visible || started) $display("FAIL easy restart");
         $display("tb_cpu complete: check FAIL messages");
         $finish;

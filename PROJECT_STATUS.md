@@ -1,6 +1,17 @@
-# 현재 상태 — V5 SMART MODE
+# 현재 상태 — V6 프레임 타이밍 개선
 
-## 2026-11-28 Vivado 인계
+## 2026-11-28 V6 변경
+
+- 프레임 끝 입력과 Smart 후보를 보관하고, EASY 목표 좌표·CPU 후보 결과·충돌을 차례로 레지스터에 저장한다. 최초 입력 캡처 4픽셀 클럭 뒤, VGA 블랭킹 중에 상태·맵·좌표·점수 및 기록을 반영한다. RTL 변경은 rtl/game_core.v에 있다.
+- 기존 입력 수집 시점을 유지해 경계의 새 키가 대기 중인 키보다 우선하며, 처리 중 새 키는 다음 프레임으로 전달된다. 타이밍 검증에는 원본 V5와 SHA-256이 같은 XDC 및 동일한 Clocking Wizard 설정을 사용한다.
+
+- Vivado 2020.2에서 Zybo Z7-20 기본 합성·구현 전략을 적용해 배선을 완료했다. Setup WNS는 −6.337 ns에서 +1.881 ns로 8.218 ns 개선됐다. TNS는 −5,917.371 ns에서 0 ns로, setup 실패 엔드포인트는 1,043/2,234에서 0/2,326으로 줄었다. Hold WHS +0.155 ns, THS 0 ns, 실패 0/2,326이다.
+- V6 최악 setup 경로는 u_graph/u_game/kind_reg[1][2]/C → u_graph/u_game/chosen_cpu_x_reg[0]/D이며, 요구 시간은 39.724 ns, 데이터 지연은 37.730 ns, 논리 46단계다. LUT 6,994개, FF 1,226개, BRAM·DSP 0개다. V6 보고서는 docs/FPGA_Report/v6에 있다.
+- check_timing에서 클럭 없는 레지스터와 제약되지 않은 내부 엔드포인트는 각각 0개다. 외부 지연 미지정은 입력 5개, 출력 30개다.
+
+- XSim에서 tb_game, tb_cpu, tb_progress, tb_smart, tb_rank, tb_render, tb_vga_boundary가 종료됐고 실패 메시지는 없었다. VGA 경계 테스트는 실제 V5 Clocking Wizard 모델에서 잠금 후 카운터를 마지막 유효 픽셀로 설정해 블랭킹 갱신과 프레임 한 번 반영을 확인했다. tb_top 전체 360 ms 입력 재생 및 실물 보드 재검증은 완료 범위에 포함되지 않았다.
+
+## 2026-11-28 V5 Vivado 인계
 
 - 현재 작업 폴더는 문서 작성 전 빈 Git 작업 트리였다. 기존 상태 문서와 V5 소스 패키지는 다운로드의 Codex 인계본에서 확인했다. 로컬 Vivado 2020.2 프로젝트 Final_Project_05/Final_Project_00.xpr이 참조하는 imports/rtl의 모듈 15개가 Codex 인계본과 SHA-256 기준으로 일치했다.
 - 사용자는 보드에서 게임 동작을 확인했다. 이번에는 기존 routed DCP로 보고서를 읽고 다시 추출했다. 새 RTL 시뮬레이션, 합성, Implementation 및 보드 재시험은 수행하지 않았다. 기존 VALIDATION.txt는 소스 패키지 작성 당시 기록이다.
@@ -22,8 +33,8 @@
 
 ## 다음 작업
 
-V6 타이밍 개선 후보와 회귀 검증 계획은 ROADMAP.md에 정리했다. RTL 구현은 사용자 결정 후 시작한다.
+보드에서 GENERAL·EASY·SMART 키 입력과 VGA 표시를 회귀 확인한다. V5와 V6에 공통으로 발생한 Vivado 경고 `Constraints 18-1055`도 검토한다. 기존 XDC의 `board_clk`가 Clocking Wizard의 입력 클럭 정의 `clk_board`를 덮어쓰므로, 무시된 제약과 실제 입력 지터를 확인해야 한다. methodology의 `LUTAR-1`은 top_zybo.v에서 조합된 비동기 리셋의 글리치 가능성을 보고했다. 보드 리셋 경로와 해제 시점도 확인한다. 미지정 입출력 지연은 키패드·VGA·7세그먼트의 실제 인터페이스 요구 사항과 대조한다. 전체 검증 기준은 ROADMAP.md에 있다.
 
 ## GitHub 작업 기준
 
-현재 Git 작업 폴더에 V5 RTL 15개, 테스트벤치 7개와 XDC를 복사했고 해시가 인계본과 일치함을 확인했다. 기존 Vivado 프로젝트의 Design Sources 경로는 당시 imports/rtl을 가리킨다. 변경 후 Vivado가 검증하는 소스의 경로를 확인한다. 원격은 PS-Bora/FPAG_FinalProject이며 작업별 커밋과 푸시는 AGENTS.md의 GitHub 기록 규칙을 따른다.
+V5 기준 커밋 `d040999`의 RTL 15개, 테스트벤치 7개와 XDC는 인계본과 해시가 일치했다. 기존 Vivado 프로젝트의 Design Sources는 당시 imports/rtl을 가리킨다. V6 검증에는 현재 작업 트리의 RTL을 복사한 별도 Vivado 프로젝트를 사용했다. 원격은 PS-Bora/FPAG_FinalProject이며 작업별 커밋과 푸시는 AGENTS.md의 GitHub 기록 규칙을 따른다.

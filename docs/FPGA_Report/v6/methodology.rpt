@@ -1,0 +1,74 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.2 (win64) Build 3064766 Wed Nov 18 09:12:45 MST 2020
+| Date         : Sat Nov 28 22:01:32 2026
+| Host         : JG-BAE running 64-bit major release  (build 9200)
+| Command      : report_methodology -file top_methodology_drc_routed.rpt -pb top_methodology_drc_routed.pb -rpx top_methodology_drc_routed.rpx
+| Design       : top
+| Device       : xc7z020clg400-1
+| Speed File   : -1
+| Design State : Fully Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------
+
+Report Methodology
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: netlist
+          Floorplan: design_1
+      Design limits: <entire design considered>
+             Max violations: <unlimited>
+             Violations found: 6
++---------+----------+--------------------------------------------------------+------------+
+| Rule    | Severity | Description                                            | Violations |
++---------+----------+--------------------------------------------------------+------------+
+| HPDR-1  | Warning  | Port pin direction inconsistency                       | 4          |
+| LUTAR-1 | Warning  | LUT drives async reset alert                           | 1          |
+| XDCC-7  | Warning  | Scoped Clock constraint overwritten on the same source | 1          |
++---------+----------+--------------------------------------------------------+------------+
+
+2. REPORT DETAILS
+-----------------
+HPDR-1#1 Warning
+Port pin direction inconsistency
+Hierarchical port(pin) key_io[0] direction INOUT is not consistent with the directions of the cell pins/ports found at that level of the netlist hierarchy. Please review the design and consider changing the port(pin) direction. Both drivers and loads were expected for the net (key_io[0]) connected to this Port, but both were not found.
+Related violations: <none>
+
+HPDR-1#2 Warning
+Port pin direction inconsistency
+Hierarchical port(pin) key_io[1] direction INOUT is not consistent with the directions of the cell pins/ports found at that level of the netlist hierarchy. Please review the design and consider changing the port(pin) direction. Both drivers and loads were expected for the net (key_io[1]) connected to this Port, but both were not found.
+Related violations: <none>
+
+HPDR-1#3 Warning
+Port pin direction inconsistency
+Hierarchical port(pin) key_io[2] direction INOUT is not consistent with the directions of the cell pins/ports found at that level of the netlist hierarchy. Please review the design and consider changing the port(pin) direction. Both drivers and loads were expected for the net (key_io[2]) connected to this Port, but both were not found.
+Related violations: <none>
+
+HPDR-1#4 Warning
+Port pin direction inconsistency
+Hierarchical port(pin) key_io[3] direction INOUT is not consistent with the directions of the cell pins/ports found at that level of the netlist hierarchy. Please review the design and consider changing the port(pin) direction. Both drivers and loads were expected for the net (key_io[3]) connected to this Port, but both were not found.
+Related violations: <none>
+
+LUTAR-1#1 Warning
+LUT drives async reset alert
+LUT cell u_graph/u_game/pending[4]_i_2, with 2 or more inputs, drives asynchronous preset/clear pin(s) u_debounce/btn_in_d_reg[1][0]/CLR, u_debounce/btn_in_d_reg[1][1]/CLR,
+u_debounce/btn_in_d_reg[1][2]/CLR, u_debounce/btn_in_d_reg[1][3]/CLR,
+u_debounce/btn_in_d_reg[1][4]/CLR, u_debounce/btn_in_d_reg[2][0]/CLR,
+u_debounce/btn_in_d_reg[2][1]/CLR, u_debounce/btn_in_d_reg[2][2]/CLR,
+u_debounce/btn_in_d_reg[2][3]/CLR, u_debounce/btn_in_d_reg[2][4]/CLR,
+u_debounce/btn_in_d_reg[3][0]/CLR, u_debounce/btn_in_d_reg[3][1]/CLR,
+u_debounce/btn_in_d_reg[3][2]/CLR, u_debounce/btn_in_d_reg[3][3]/CLR,
+u_debounce/btn_in_d_reg[3][4]/CLR (the first 15 of 1226 listed). The LUT may glitch and trigger an unexpected reset, even if it is a properly timed path.
+Related violations: <none>
+
+XDCC-7#1 Warning
+Scoped Clock constraint overwritten on the same source
+A new clock constraint create_clock overrides a previous scoped clock constraint defined on the same source. It is not recommended to override a scoped (typically an IP) clock constraint and could result in unexpected behaviors.
+New: create_clock -period 8.000 -name board_clk [get_ports clk_board] (Source: C:/FPGA/crossy_v6_23924/constraints/zybo.xdc (Line: 33))
+Previous: create_clock -period 8.000 [get_ports clk_board] (Source: c:/FPGA/crossy_v6_23924/project/v6.gen/sources_1/ip/clk_wiz_0/clk_wiz_0.xdc (Line: 56))
+Related violations: <none>

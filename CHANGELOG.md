@@ -13,3 +13,11 @@
 | Codex 인계 | V5 소스 무변경, 지침/상태/개발 이력/강의 자료/이전 버전 패키지 정리. |
 
 앞으로는 각 변경의 날짜, 요청, 파일 및 핵심 코드, 이전 동작과 변경 동작, 실제 검증 결과를 추가한다.
+
+## 2026-11-28 V6 프레임 타이밍 개선
+
+- rtl/game_core.v에서 마지막 유효 픽셀의 입력으로 이동·CPU 판단·충돌·맵 갱신을 한 클럭 안에 결정하던 경로를 분할했다. 이제 프레임 명령을 저장한 뒤 EASY 목표, CPU 후보 결과, 충돌을 순서대로 저장하고 네 픽셀 클럭 뒤 `frame_commit`에서 게임 상태와 화면용 데이터를 함께 갱신한다.
+- sim/tb_game.v, sim/tb_cpu.v, sim/tb_progress.v와 sim/tb_smart.v의 검사 시점을 반영 클럭에 맞췄다. Smart 테스트에 프레임 경계 입력, 처리 중 입력, 리셋 검사를 추가했다. 새 sim/tb_vga_boundary.v에서 원본 Clocking Wizard와 VGA 카운터를 사용해 마지막 유효 픽셀 뒤 블랭킹 갱신을 검사한다.
+- 원본 V5 프로젝트의 구현 보고서는 docs/FPGA_Report에 보존했다.
+- Vivado 2020.2 배선 후 setup WNS +1.881 ns, hold WHS +0.155 ns, TNS·THS 0 ns, 위반 0건이다. 타이밍 요약·상세 경로·자원·methodology 보고서는 docs/FPGA_Report/v6에 저장했다. 중복 입력 클럭, 외부 지연 및 보드 재검증 항목은 PROJECT_STATUS.md에 기록했다.
+- XSim 회귀 테스트 7개에서 실패 메시지가 없었다. 전체 tb_top 입력 재생 및 실물 보드 검증은 미완료다.

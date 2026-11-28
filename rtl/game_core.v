@@ -33,7 +33,15 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     reg [2:0] cpu_last;
     reg [3:0] run_length;
     // Smart 모드에서는 기존 CPU 판단기를 파란 닭 한 마리의 자동 조작에 재사용.
-    reg [2:0] smart_choice;
+    reg [2:0] smart_choice, frame_smart_choice;
+    reg [4:0] frame_command;
+    reg frame_move, frame_cpu, frame_collision, frame_commit;
+    reg [9:0] easy_target_x, chosen_cpu_x;
+    reg [3:0] easy_target_y, chosen_cpu_y;
+    reg [4:0] easy_scroll_step;
+    reg [2:0] chosen_cpu_move;
+    reg chosen_cpu_safe, frame_caught, frame_crash;
+
     reg [4:0] move_command;
     wire smart_mode;
     wire [9:0] ai_x, ai_target_x;
@@ -41,9 +49,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [4:0] ai_scroll_step;
     assign smart_mode=(difficulty==2);
     always @(*) begin
-        move_command=command;
+        move_command=frame_command;
         if (smart_mode && state==PLAY) begin
-            case (smart_choice)
+            case (frame_smart_choice)
                 1: move_command=5'h18;
                 2: move_command=5'h1F;
                 3: move_command=5'h10;
@@ -104,8 +112,8 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign new_fast = (random_reg[10:8] < chance_level);
     assign new_dense = (random_reg[13:11] < chance_level);
     assign new_short = (random_reg[15:13] < chance_level);
-    assign direction_key = (command==5'h18 || command==5'h10 ||
-                            command==5'h1F || command==5'h1E);
+    assign direction_key = (frame_command==5'h18 || frame_command==5'h10 ||
+                            frame_command==5'h1F || frame_command==5'h1E);
 
     // 화면 위의 32픽셀짜리 예비 행을 포함해서 좌표 변환.
     assign map_y = y + 11'd32 - scroll_px;
@@ -140,11 +148,11 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign shift_row = scroll_sum>=32;
     assign next_scroll_px = scroll_sum[4:0];
     // A는 홈, MODE의 1/2/5는 게임, C는 새 게임. B는 이전 페이지.
-    assign reset_map = ((state==MODE && (command==5'h11 || command==5'h12 || command==5'h15)) ||
-                        ((state==PAUSE || state==OVER) && command==5'h1C) ||
-                        ((state!=HOME) && command==5'h1A && state!=PLAY) ||
-                        (state==MENU && command==5'h1B));
-    assign record_score = frame_tick && state==PLAY && started && player_crash && command!=5'h1D;
+    assign reset_map = ((state==MODE && (frame_command==5'h11 || frame_command==5'h12 || frame_command==5'h15)) ||
+                        ((state==PAUSE || state==OVER) && frame_command==5'h1C) ||
+                        ((state!=HOME) && frame_command==5'h1A && state!=PLAY) ||
+                        (state==MENU && frame_command==5'h1B));
+    assign record_score = frame_commit && state==PLAY && started && player_crash && frame_command!=5'h1D;
     assign speed[0] = (kind[0]==ROAD) ? (lane_fast[0] ? 3'd4 : 3'd2) :
                       (kind[0]==RIVER) ? (lane_fast[0] ? 3'd3 : 3'd1) : 3'd0;
     assign next_offset[0] = direction[0] ?
@@ -342,50 +350,50 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     // 페이지 FSM: 게임 선택과 모드 선택은 분리한다.
     always @(posedge clk or posedge rst) begin
         if (rst) begin state<=HOME; difficulty<=0; rank_scroll<=0; rank_game<=0; caught<=0; end
-        else if (frame_tick) begin
+        else if (frame_commit) begin
             if (reset_map) caught<=0;
             case (state)
                 HOME: begin
                     difficulty<=0;
-                    if (command==5'h1A) state<=MENU;
+                    if (frame_command==5'h1A) state<=MENU;
                     else if (direction_key) state<=PLAY;
                 end
                 MENU: begin
-                    if (command==5'h11) state<=MODE;
-                    else if (command==5'h17) begin state<=RANK; rank_scroll<=0; rank_game<=0; end
-                    else if (command==5'h1A || command==5'h1B) state<=HOME;
+                    if (frame_command==5'h11) state<=MODE;
+                    else if (frame_command==5'h17) begin state<=RANK; rank_scroll<=0; rank_game<=0; end
+                    else if (frame_command==5'h1A || frame_command==5'h1B) state<=HOME;
                 end
                 MODE: begin
-                    if (command==5'h11) begin difficulty<=0; state<=PLAY; end
-                    else if (command==5'h12) begin difficulty<=1; state<=PLAY; end
-                    else if (command==5'h15) begin difficulty<=2; state<=PLAY; end
-                    else if (command==5'h1B) state<=MENU;
-                    else if (command==5'h1A) state<=HOME;
+                    if (frame_command==5'h11) begin difficulty<=0; state<=PLAY; end
+                    else if (frame_command==5'h12) begin difficulty<=1; state<=PLAY; end
+                    else if (frame_command==5'h15) begin difficulty<=2; state<=PLAY; end
+                    else if (frame_command==5'h1B) state<=MENU;
+                    else if (frame_command==5'h1A) state<=HOME;
                 end
                 PLAY: begin
-                    if (command==5'h1D) state<=PAUSE;
-                    else if (player_crash) begin state<=OVER; caught<=cpu_caught && !crash; end
+                    if (frame_command==5'h1D) state<=PAUSE;
+                    else if (player_crash) begin state<=OVER; caught<=frame_caught && !frame_crash; end
                 end
                 PAUSE: begin
-                    if (command==5'h1B || command==5'h1C) state<=PLAY;
-                    else if (command==5'h1A) begin state<=HOME; difficulty<=0; end
+                    if (frame_command==5'h1B || frame_command==5'h1C) state<=PLAY;
+                    else if (frame_command==5'h1A) begin state<=HOME; difficulty<=0; end
                 end
                 OVER: begin
-                    if (command==5'h1C) state<=PLAY;
-                    else if (command==5'h1A) begin state<=HOME; difficulty<=0; end
-                    else if (command==5'h1B) state<=MODE;
+                    if (frame_command==5'h1C) state<=PLAY;
+                    else if (frame_command==5'h1A) begin state<=HOME; difficulty<=0; end
+                    else if (frame_command==5'h1B) state<=MODE;
                 end
                 RANK: begin
-                    if (command==5'h1A) state<=HOME;
-                    else if (command==5'h1B) state<=MENU;
-                    else if (command==5'h10) begin
+                    if (frame_command==5'h1A) state<=HOME;
+                    else if (frame_command==5'h1B) state<=MENU;
+                    else if (frame_command==5'h10) begin
                         rank_game <= (rank_game==0) ? 2'd2 : rank_game-1'b1;
                         rank_scroll<=0;
-                    end else if (command==5'h1E) begin
+                    end else if (frame_command==5'h1E) begin
                         rank_game <= (rank_game==2) ? 2'd0 : rank_game+1'b1;
                         rank_scroll<=0;
-                    end else if (command==5'h18 && rank_scroll>0) rank_scroll<=rank_scroll-1'b1;
-                    else if (command==5'h1F && rank_scroll<7 && rank_game==0) rank_scroll<=rank_scroll+1'b1;
+                    end else if (frame_command==5'h18 && rank_scroll>0) rank_scroll<=rank_scroll-1'b1;
+                    else if (frame_command==5'h1F && rank_scroll<7 && rank_game==0) rank_scroll<=rank_scroll+1'b1;
                 end
                 default: state<=HOME;
             endcase
@@ -394,9 +402,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     // 최상단의 같은 지형 연속 길이. 행이 실제 생성될 때만 변경한다.
     always @(posedge clk or posedge rst) begin
         if (rst) run_length<=1;
-        else if (frame_tick) begin
+        else if (frame_commit) begin
             if (reset_map) run_length<=1;
-            else if (state==PLAY && command!=5'h1D && !player_crash && shift_row) begin
+            else if (state==PLAY && frame_command!=5'h1D && !player_crash && shift_row) begin
                 if (new_kind==kind[0] && (new_kind==ROAD || new_kind==RIVER))
                     run_length<=run_length+1'b1;
                 else run_length<=1;
@@ -422,7 +430,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             kind[13]<=GRASS; mask[13]<=20'h00000; blue_mask[13]<=20'h00000; direction[13]<=0; offset[13]<=0; lane_fast[13]<=0;
             kind[14]<=GRASS; mask[14]<=20'h00000; blue_mask[14]<=20'h00000; direction[14]<=0; offset[14]<=0; lane_fast[14]<=0;
             kind[15]<=GRASS; mask[15]<=20'h00000; blue_mask[15]<=20'h00000; direction[15]<=0; offset[15]<=0; lane_fast[15]<=0;
-        end else if (frame_tick) begin
+        end else if (frame_commit) begin
             if (reset_map) begin
                 kind[0]<=GRASS; mask[0]<=20'h72071; blue_mask[0]<=20'h00000; direction[0]<=0; offset[0]<=0; lane_fast[0]<=0;
                 kind[1]<=ROAD; mask[1]<=20'h0060C; blue_mask[1]<=20'h10000; direction[1]<=1; offset[1]<=0; lane_fast[1]<=0;
@@ -440,7 +448,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 kind[13]<=GRASS; mask[13]<=20'h00000; blue_mask[13]<=20'h00000; direction[13]<=0; offset[13]<=0; lane_fast[13]<=0;
                 kind[14]<=GRASS; mask[14]<=20'h00000; blue_mask[14]<=20'h00000; direction[14]<=0; offset[14]<=0; lane_fast[14]<=0;
                 kind[15]<=GRASS; mask[15]<=20'h00000; blue_mask[15]<=20'h00000; direction[15]<=0; offset[15]<=0; lane_fast[15]<=0;
-            end else if (state==HOME || (state==PLAY && command!=5'h1D && !player_crash)) begin
+            end else if (state==HOME || (state==PLAY && frame_command!=5'h1D && !player_crash)) begin
                 if (shift_row) begin
                     kind[15]<=kind[14]; mask[15]<=mask[14]; blue_mask[15]<=blue_mask[14]; direction[15]<=direction[14]; offset[15]<=next_offset[14]; lane_fast[15]<=lane_fast[14];
                     kind[14]<=kind[13]; mask[14]<=mask[13]; blue_mask[14]<=blue_mask[13]; direction[14]<=direction[13]; offset[14]<=next_offset[13]; lane_fast[14]<=lane_fast[13];
@@ -485,7 +493,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             player_x<=336; player_y<=15; started<=0; scroll_count<=0; scroll_px<=0; follow_camera<=0;
             train_count<=0; random_reg<=16'hACE1; distance<=0; best_distance<=0;
             dig3<=0; dig2<=0; dig1<=0; dig0<=0;
-        end else if (frame_tick) begin
+        end else if (frame_commit) begin
             if (reset_map) begin
                 player_x<=336; player_y<=15; started<=0; scroll_count<=0; scroll_px<=0; follow_camera<=0;
                 train_count<=0; distance<=0; best_distance<=0; dig3<=0; dig2<=0; dig1<=0; dig0<=0;
@@ -493,7 +501,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 player_x<=move_x; player_y<=move_y; distance<=move_distance;
                 train_count<=next_train_count;
                 random_reg<={random_reg[14:0],random_reg[15]^random_reg[13]^random_reg[12]^random_reg[10]};
-            end else if (state==PLAY && command!=5'h1D && !player_crash) begin
+            end else if (state==PLAY && frame_command!=5'h1D && !player_crash) begin
                 player_x<=final_x;
                 if (shift_row) player_y<=move_y+1'b1;
                 else player_y<=move_y;
@@ -528,16 +536,16 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     // CPU_MOVE_FRAMES만 변경해도 반응 속도를 조정할 수 있다.
     assign cpu_visible = (difficulty==1 && cpu_active && state==PLAY);
     assign cpu_top = ({1'b0,cpu_y,5'b0}-10'd32)+scroll_px;
-    assign player_crash = crash || cpu_caught;
+    assign player_crash = frame_crash || frame_caught;
     // 술래잡기: CPU 좌표 -> 플레이어 다음 위치.
     // Smart: 플레이어 레지스터에 저장된 파란 닭 좌표 -> 화면 위쪽(0행).
     // 0행은 이동 불가한 예비 행이므로 목표의 방향만 나타낸다.
     assign ai_x=smart_mode ? player_x : cpu_x;
     assign ai_y=smart_mode ? player_y : cpu_y;
-    assign ai_target_x=smart_mode ? player_x : final_x;
-    assign ai_target_y=smart_mode ? 4'd0 : move_y;
+    assign ai_target_x=smart_mode ? player_x : easy_target_x;
+    assign ai_target_y=smart_mode ? 4'd0 : easy_target_y;
     // 화면 이탈 검사는 15행에서만 가능. 그 행에는 빠른 카메라가 작동하지 않는다.
-    assign ai_scroll_step=smart_mode ? ((started && auto_pixel) ? 5'd1 : 5'd0) : scroll_step;
+    assign ai_scroll_step=smart_mode ? ((started && auto_pixel) ? 5'd1 : 5'd0) : easy_scroll_step;
     wire cpu_move_due;
     assign cpu_move_due = (cpu_timer>=CPU_MOVE_FRAMES-1);
     reg [9:0] cpu_next_x;
@@ -644,16 +652,16 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         end
     end
     // 픽셀 클럭으로 결정 결과를 저장하여 조합회로의 피드백을 차단한다.
-    // 실제 이동/충돌/점수 갱신은 기존 frame_tick 회로만 사용한다.
+    // 프레임 끝에서 이 결과를 명령과 함께 보관한다.
     always @(posedge clk or posedge rst) begin
         if (rst) smart_choice<=0;
-        else if (reset_map || state!=PLAY || !smart_mode) smart_choice<=0;
+        else if (state!=PLAY || !smart_mode) smart_choice<=0;
         else smart_choice<=cpu_choice;
     end
     // 두 닭의 가로 영역이 겹치고 같은 행에 있으면 술래잡기 종료.
-    assign cpu_caught = (difficulty==1 && cpu_active && started && cpu_safe &&
-                         cpu_next_y==move_y &&
-                         cpu_next_x+11'd20>final_x && final_x+11'd20>cpu_next_x);
+    assign cpu_caught = (difficulty==1 && cpu_active && started && chosen_cpu_safe &&
+                         chosen_cpu_y==easy_target_y &&
+                         chosen_cpu_x+11'd20>easy_target_x && easy_target_x+11'd20>chosen_cpu_x);
     // 장애물 충돌 또는 화면 이탈 시 CPU는 뒤쪽 안전 초원에서 재등장한다.
     // 플레이어보다 앞에 순간이동하지 않는다.
     wire spawn15,spawn14,spawn13;
@@ -662,15 +670,15 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign spawn13=(move_y<13 && !shift_row && kind[13]==GRASS && !mask[13][10]);
     always @(posedge clk or posedge rst) begin
         if (rst) begin cpu_active<=0; cpu_x<=336; cpu_y<=15; cpu_timer<=0; cpu_last<=0; end
-        else if (frame_tick) begin
+        else if (frame_commit) begin
             if (reset_map || state==HOME || state==MENU || state==MODE) begin
                 cpu_active<=0; cpu_x<=336; cpu_y<=15; cpu_timer<=0; cpu_last<=0;
-            end else if (state==PLAY && smart_mode && command!=5'h1D && !player_crash) begin
+            end else if (state==PLAY && smart_mode && frame_command!=5'h1D && !player_crash) begin
                 cpu_active<=0; // Smart에서는 두 번째 닭을 만들지 않는다.
-                if (smart_choice!=0 || cpu_move_due) cpu_timer<=0;
+                if (frame_smart_choice!=0 || cpu_move_due) cpu_timer<=0;
                 else cpu_timer<=cpu_timer+1'b1;
-                if (smart_choice!=0) cpu_last<=smart_choice;
-            end else if (state==PLAY && difficulty==1 && command!=5'h1D && !player_crash) begin
+                if (frame_smart_choice!=0) cpu_last<=frame_smart_choice;
+            end else if (state==PLAY && difficulty==1 && frame_command!=5'h1D && !player_crash) begin
                 if (started || begin_run) begin
                     if (!cpu_active) begin
                         if (spawn15 || spawn14 || spawn13) begin
@@ -680,17 +688,48 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                             else cpu_y<=13;
                             cpu_timer<=0; cpu_last<=0;
                         end
-                    end else if (!cpu_safe) begin
+                    end else if (!chosen_cpu_safe) begin
                         cpu_active<=0; cpu_timer<=0; cpu_last<=0;
                     end else begin
-                        cpu_x<=cpu_next_x;
-                        if (shift_row) cpu_y<=cpu_next_y+1'b1;
-                        else cpu_y<=cpu_next_y;
-                        if (cpu_choice!=0 || cpu_move_due) cpu_timer<=0;
+                        cpu_x<=chosen_cpu_x;
+                        if (shift_row) cpu_y<=chosen_cpu_y+1'b1;
+                        else cpu_y<=chosen_cpu_y;
+                        if (chosen_cpu_move!=0 || cpu_move_due) cpu_timer<=0;
                         else cpu_timer<=cpu_timer+1'b1;
-                        if (cpu_choice!=0) cpu_last<=cpu_choice;
+                        if (chosen_cpu_move!=0) cpu_last<=chosen_cpu_move;
                     end
                 end
+            end
+        end
+    end
+
+    // 마지막 유효 픽셀에서 명령을 보관하고 블랭킹에서 네 클럭 뒤 반영한다.
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            frame_move<=0; frame_cpu<=0; frame_collision<=0; frame_commit<=0;
+            frame_command<=0; frame_smart_choice<=0;
+            easy_target_x<=0; easy_target_y<=0; easy_scroll_step<=0;
+            chosen_cpu_x<=0; chosen_cpu_y<=0; chosen_cpu_move<=0; chosen_cpu_safe<=0;
+            frame_caught<=0; frame_crash<=0;
+        end else begin
+            frame_move<=frame_tick;
+            frame_cpu<=frame_move;
+            frame_collision<=frame_cpu;
+            frame_commit<=frame_collision;
+            if (frame_tick) begin
+                frame_command<=command;
+                frame_smart_choice<=smart_choice;
+            end
+            if (frame_move) begin
+                easy_target_x<=final_x; easy_target_y<=move_y; easy_scroll_step<=scroll_step;
+            end
+            if (frame_cpu) begin
+                chosen_cpu_x<=cpu_next_x; chosen_cpu_y<=cpu_next_y;
+                chosen_cpu_move<=cpu_choice; chosen_cpu_safe<=cpu_safe;
+            end
+            if (frame_collision) begin
+                frame_caught<=cpu_caught;
+                frame_crash<=crash;
             end
         end
     end
