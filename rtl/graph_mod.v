@@ -10,7 +10,9 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     wire frame_tick,object_on,small_car_on,warning_on,started,record_score,rank_valid;
     wire [4:0] command,row_pixel,object_pixel;
     wire [2:0] state,terrain;
-    wire [1:0] difficulty,rank_game;
+    wire [2:0] difficulty;
+    wire [1:0] rank_game;
+    wire [3:0] lane_style;
     wire cpu_visible,caught;
     wire [9:0] cpu_x,cpu_top;
     wire [9:0] player_x,player_top;
@@ -59,11 +61,11 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     input_ctrl u_input(clk,rst,frame_tick,key,key_pulse,command);
     game_core #(.SCROLL_FRAMES(SCROLL_FRAMES)) u_game(clk,rst,frame_tick,key,command,world_x[9:0],world_y[9:0],state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
-        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught);
+        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style);
     rank_table u_rank(clk,rst,(record_score && difficulty!=2),current_score,rank_index,human_rank_score,rank_valid_raw);
     assign rank_valid=(rank_game==0 && rank_valid_raw);
     vga_renderer u_renderer(x,y,state,difficulty,px,py,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cx,cy,caught,land_visible,lift,world_x[9:0]);
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style);
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

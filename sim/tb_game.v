@@ -4,14 +4,15 @@ module tb_game;
     reg [4:0] key,command;
     reg [9:0] x,y;
     wire [2:0] state,terrain;
-    wire [1:0] difficulty,rank_game;
+    wire [2:0] difficulty;
+    wire [1:0] rank_game;
     wire [9:0] player_x,player_top,cpu_x,cpu_top;
     wire [3:0] player_y,dig3,dig2,dig1,dig0,rank_scroll;
     wire object_on,small_car_on,warning_on,started,record_score,cpu_visible,caught;
     wire [4:0] row_pixel,object_pixel;
     game_core u_game(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
-        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught);
+        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,);
     always #20 clk=~clk;
     initial begin
         clk=0; rst=1; frame_tick=0; key=0; command=0; x=0; y=0;
@@ -70,11 +71,13 @@ module tb_game;
         frame_tick=1; command=5'h13;
         #40 frame_tick=0; command=0;
         #160;
-        if (state!=6) $display("FAIL TBD normal");
+        if (state!=1 || difficulty!=3) $display("FAIL normal mode");
+        u_game.state=6;
         frame_tick=1; command=5'h14;
         #40 frame_tick=0; command=0;
         #160;
-        if (state!=6) $display("FAIL TBD hard");
+        if (state!=1 || difficulty!=4) $display("FAIL hard mode");
+        u_game.state=6;
         frame_tick=1; command=5'h11;
         #40 frame_tick=0; command=0;
         #160;

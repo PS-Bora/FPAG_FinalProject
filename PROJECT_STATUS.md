@@ -1,4 +1,16 @@
-# 현재 상태 — V7 아이소메트릭
+# 현재 상태 — V8 혼합 통나무와 CPU 추격
+
+## 2026-11-28 V8 변경
+
+- 모드 메뉴 2 EASY, 3 NORMAL, 4 HARD의 평상시 이동 간격은 각각 24·16·8프레임이다. HARD는 V7 추격 속도다. 위험한 현재 칸에서의 즉시 회피는 공통이다. 내부 difficulty는 GENERAL=0, EASY=1, SMART=2, NORMAL=3, HARD=4로 game_core, graph_mod, text_renderer, vga_renderer 사이에서 3비트로 전달한다.
+- CPU만 화면 아래로 이탈하거나 안전한 이동 후보가 사라지면 추격을 일시 중단한다. 뒤쪽 15·14·13행 순서로 중앙에 안전한 초원이 생기면 재등장한다. 플레이어 충돌과 CPU 포획이 게임오버 조건이다.
+- game_core의 초기 강과 새 RIVER 행에 128px·64px 통나무를 함께 배치한다. 네 순환 마스크 모두 긴 통나무와 짧은 통나무를 포함하며 점수 단계가 오르면 짧은 통나무 비율이 높은 패턴의 선택 확률이 증가한다. 발판 판정과 표시는 같은 마스크를 사용한다.
+- 차량과 통나무 윗면을 4픽셀 높이에서 읽는다. vga_renderer는 진행 방향과 실제 물체의 양 끝을 이용해 앞유리·등·바퀴, 나뭇결·절단면을 표시한다. 게임오버에서는 차·통나무·기차만 계속 움직이며 기록은 종료 프레임에 한 번 확정한다. 점수 주변을 반투명하게 어둡히고 글자에 그림자를 넣었다.
+- 로컬 Vivado 프로젝트는 `C:/FPGA/Crossy_V8_Tag/project/v8.xpr`이다.
+
+
+- 2026-11-29 검증 완료. XSim 테스트 7개 통과, Vivado 2020.2 배선 후 WNS +8.336 ns, WHS +0.100 ns, TNS·THS 0 ns, setup·hold 위반 각각 0/2,478. LUT 7,977개, FF 1,371개. 기존 입력 클럭 중복 정의 경고는 남아 있다. 실물 보드 플레이는 미검증이다.
+- 생성된 비트스트림은 `C:/FPGA/Crossy_V8_Tag/project/v8.runs/impl_1/top.bit`이다. 실제 RGB 출력 캡처는 docs/v8_gameplay.png와 docs/v8_gameover.png, 보고서는 docs/FPGA_Report/v8에 있다.
 
 ## V7 화면과 이동
 

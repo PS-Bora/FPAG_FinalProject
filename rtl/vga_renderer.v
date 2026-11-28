@@ -1,8 +1,9 @@
 module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-    row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land_visible,lift,world_x);
+    row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land_visible,lift,world_x,lane_style);
     input [9:0] x,y,player_x,player_top;
     input [2:0] state,terrain;
-    input [1:0] difficulty,rank_game;
+    input [2:0] difficulty;
+    input [1:0] rank_game;
     input cpu_visible,caught;
     input [9:0] cpu_x,cpu_top;
     input object_on,small_car_on,warning_on,started,rank_valid;
@@ -10,7 +11,13 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     input [3:0] dig3,dig2,dig1,dig0,rank_index;
     input [15:0] rank_score;
     output reg [11:0] rgb;
+    input [3:0] lane_style; // 윗면, 진행 방향, 왼쪽 끝, 오른쪽 끝
     input land_visible;
+    wire front_tile,back_tile;
+    wire [4:0] nose;
+    assign front_tile=lane_style[2] ? lane_style[0] : lane_style[1];
+    assign back_tile=lane_style[2] ? lane_style[1] : lane_style[0];
+    assign nose=lane_style[2] ? 5'd31-object_pixel : object_pixel;
     input [3:0] lift;
     input [9:0] world_x;
     wire tree_face;
@@ -43,25 +50,31 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                 if (object_on && row_pixel>=12 && row_pixel<23 && object_pixel>=11 && object_pixel<21) rgb=12'h753;
             end
             1: begin
-                rgb=12'h444;
-                if (row_pixel==0 || row_pixel==31) rgb=12'h999;
-                if (object_on && row_pixel>=5 && row_pixel<27) begin
-                    rgb=12'hE82;
-                    if (row_pixel>=10 && row_pixel<16) rgb=12'hADF;
-                    if (row_pixel==5 || row_pixel==26) rgb=12'hB52;
-                end
-                if (small_car_on && row_pixel>=5 && row_pixel<27) begin
-                    rgb=12'h26E;
-                    if (row_pixel>=10 && row_pixel<16) rgb=12'hBEF;
-                    if (row_pixel==5 || row_pixel==26) rgb=12'h14A;
+                rgb=12'h445;
+                if (row_pixel==0 || row_pixel==31) rgb=12'h998;
+                if ((object_on || small_car_on) && row_pixel>=4 && row_pixel<29) begin
+                    rgb=small_car_on ? 12'h258 : 12'h943;
+                    if (lane_style[3]) begin
+                        rgb=small_car_on ? 12'h39D : 12'hE94;
+                        if (row_pixel<7) rgb=small_car_on ? 12'h8DF : 12'hFD8;
+                        if (front_tile && nose>=7 && nose<=13 && row_pixel>=8 && row_pixel<=21) rgb=12'h9DE;
+                        if (back_tile && nose>=23 && nose<=26 && row_pixel>=8 && row_pixel<=21) rgb=12'h467;
+                        if (front_tile && nose<=2 && (row_pixel<10 || row_pixel>20)) rgb=12'hFFB;
+                    end else if (row_pixel>=22 && ((front_tile && nose>=4 && nose<=10) ||
+                             (back_tile && nose>=22 && nose<=28))) rgb=12'h223;
                 end
             end
             2: begin
-                rgb=12'h27C;
-                if (row_pixel==2 || row_pixel==29) rgb=12'h49E;
+                rgb=(row_pixel==2 || row_pixel==30) ? 12'h59B : 12'h368;
                 if (object_on) begin
-                    rgb=12'h963;
-                    if (row_pixel==8 || row_pixel==23) rgb=12'hC95;
+                    rgb=12'h754;
+                    if (lane_style[3]) begin
+                        rgb=(row_pixel<9) ? 12'hDB8 : 12'hB85;
+                        if ((row_pixel==12 && object_pixel[4:2]!=0) ||
+                            (row_pixel==20 && object_pixel[4:3]==2)) rgb=12'h975;
+                    end
+                    if ((lane_style[1] && object_pixel<4) || (lane_style[0] && object_pixel>27))
+                        rgb=(row_pixel>10 && row_pixel<21) ? 12'hA74 : 12'hEBA;
                 end
             end
             3: begin
@@ -96,9 +109,6 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             7: rgb=12'h264;
             default: rgb=0;
         endcase
-        if (terrain==1 && (object_on || small_car_on) && row_pixel>=22 && row_pixel<26)
-            rgb=small_car_on ? 12'h148 : 12'hA52;
-        if (terrain==2 && object_on && row_pixel>=24) rgb=12'h643;
         if (!land_visible) rgb=12'hABD;
         if (land_visible && ((x>=player_x-9 && x<player_x+11 && y>=player_top+23 && y<player_top+28)
             || (cpu_visible && x>=cpu_x-9 && x<cpu_x+11 && y>=cpu_top+23 && y<cpu_top+28)))
@@ -117,7 +127,12 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             else if (player_py>=15 && player_py<=19 && x<player_x) rgb=(difficulty==2) ? 12'h49C : 12'hDDB;
             else if (player_py>=11 && player_py<=14 && x>=player_x+3 && x<player_x+7) rgb=12'h111;
         end
-        if (panel_on) rgb=12'h123;
+        if (panel_on && state!=3) rgb=12'h123;
+        if (state==3 && text_on) begin
+            if ((y[8:5]==6 || (difficulty==2 && y[8:5]==7)) && x>=168 && x<456)
+                rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
+            if (((font_word<<1 | font_word>>1) & (8'b1 << (~x[3:1] & 3'd7)))!=0) rgb=12'h123;
+        end
         if (text_on && font_bit) rgb=12'hFFF;
     end
 endmodule

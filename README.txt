@@ -1,3 +1,7 @@
+V8 — Zybo Z7-20
+현재 적용 및 검증 기록은 PROJECT_STATUS.md의 V8 절과 docs/FPGA_Report/v8을 참고한다.
+모드 선택: 1 일반, 2 쉬움, 3 보통, 4 어려움, 5 Smart. 아래는 V5 인계 기록이다.
+
 Crossy Road V5 - SMART MODE / Zybo Z7-20 / Verilog-2001
 기준: Crossy_Road_Zybo_V4.zip
 

@@ -4,14 +4,15 @@ module tb_progress;
     reg [4:0] key,command;
     reg [9:0] x,y;
     wire [2:0] state,terrain;
-    wire [1:0] difficulty,rank_game;
+    wire [2:0] difficulty;
+    wire [1:0] rank_game;
     wire [9:0] player_x,player_top,cpu_x,cpu_top;
     wire [3:0] player_y,dig3,dig2,dig1,dig0,rank_scroll;
     wire object_on,small_car_on,warning_on,started,record_score,cpu_visible,caught;
     wire [4:0] row_pixel,object_pixel;
     game_core u_game(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
-        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught);
+        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,);
     always #20 clk=~clk;
     initial begin
         clk=0; rst=1; frame_tick=0; key=0; command=0; x=0; y=0;
@@ -50,13 +51,13 @@ module tb_progress;
         u_game.run_length=8;
         #10 if (u_game.new_kind!=0) $display("FAIL road cap");
         u_game.kind[0]=2; u_game.run_length=7;
-        #10 if (u_game.new_kind!=2 || u_game.new_mask!=20'h66666) $display("FAIL river 8 short");
+        #10 if (u_game.new_kind!=2 || u_game.new_mask!=20'h66798) $display("FAIL river 8 short");
         u_game.run_length=8;
         #10 if (u_game.new_kind!=0) $display("FAIL river cap");
         u_game.kind[0]=0; u_game.random_reg=16'hE005;
-        #10 if (u_game.new_kind!=2 || u_game.new_short || u_game.new_mask!=20'hEF7BD) $display("FAIL long logs");
+        #10 if (u_game.new_kind!=2 || u_game.new_short || u_game.new_mask!=20'h79E66) $display("FAIL long logs");
         u_game.random_reg=16'h0005;
-        #10 if (!u_game.new_short || u_game.new_mask!=20'h66666) $display("FAIL short logs");
+        #10 if (!u_game.new_short || u_game.new_mask!=20'h66798) $display("FAIL short logs");
         u_game.random_reg=16'h3F03;
         #10 if (u_game.new_fast || u_game.new_dense) $display("FAIL probability cap");
         // Test independence: speed sample 0, density sample 7.

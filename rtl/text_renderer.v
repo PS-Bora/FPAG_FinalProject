@@ -1,7 +1,8 @@
 module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,panel_on,text_on,char_addr,rank_game,caught);
     input [9:0] x,y;
     input [2:0] state;
-    input [1:0] difficulty,rank_game;
+    input [2:0] difficulty;
+    input [1:0] rank_game;
     input caught;
     input started,rank_valid;
     input [3:0] dig3,dig2,dig1,dig0,rank_index;
@@ -47,8 +48,8 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                     2: line_text="       CROSSY ROAD - SELECT MODE        ";
                     4: line_text="               1: GENERAL               ";
                     6: line_text="           2: EASY - CPU TAG            ";
-                    8: line_text="            3: NORMAL - TBD             ";
-                    9: line_text="             4: HARD - TBD              ";
+                    8: line_text="          3: NORMAL - CPU TAG           ";
+                    9: line_text="           4: HARD - CPU TAG            ";
                     10: line_text="             5: SMART MODE              ";
                     12: line_text="           A: HOME   B: BACK            ";
                     default: line_text=0;
@@ -58,12 +59,14 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                 if (row==1) begin
                     panel_on=1;
                     if (difficulty==2) line_text="SCORE: 0000    MODE: SMART    D: PAUSE  ";
+                    else if (difficulty==3) line_text="SCORE: 0000    MODE: NORMAL   D: PAUSE  ";
+                    else if (difficulty==4) line_text="SCORE: 0000    MODE: HARD     D: PAUSE  ";
                     else if (difficulty==1) line_text="SCORE: 0000    MODE: EASY     D: PAUSE  ";
                     else line_text="SCORE: 0000    MODE: GENERAL  D: PAUSE  ";
                 end else if (!started && row==2 && col>=5 && col<35) begin
                     panel_on=1;
                     if (difficulty==2) line_text="         AUTO PLAY - CPU MOVING         ";
-                    else if (difficulty==1) line_text="       SAFE ZONE: MOVE UP FOR TAG       ";
+                    else if (difficulty!=0) line_text="       SAFE ZONE: MOVE UP FOR TAG       ";
                     else line_text="           SAFE ZONE: MOVE UP           ";
                 end
             end
@@ -71,6 +74,8 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                 panel_on=1;
                 case (row)
                     1: if (difficulty==2) line_text="MODE: SMART - AUTO PLAY                 ";
+                       else if (difficulty==3) line_text="MODE: NORMAL - CPU TAG                  ";
+                       else if (difficulty==4) line_text="MODE: HARD - CPU TAG                    ";
                        else if (difficulty==1) line_text="MODE: EASY - CPU TAG                    ";
                        else line_text="MODE: GENERAL                           ";
                     4: line_text="                 PAUSE                  ";
@@ -84,6 +89,8 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                 panel_on=1;
                 case (row)
                     1: if (difficulty==2) line_text="MODE: SMART - AUTO PLAY                 ";
+                       else if (difficulty==3) line_text="MODE: NORMAL - CPU TAG                  ";
+                       else if (difficulty==4) line_text="MODE: HARD - CPU TAG                    ";
                        else if (difficulty==1) line_text="MODE: EASY - CPU TAG                    ";
                        else line_text="MODE: GENERAL                           ";
                     4: if (difficulty==2) line_text="             SMART RUN OVER             ";
@@ -107,7 +114,7 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                             default: line_text=0;
                         endcase
                     end
-                    3: if (rank_game==0) line_text="     GENERAL AND EASY - ALL SCORES      ";
+                    3: if (rank_game==0) line_text="       GENERAL AND CPU TAG SCORES       ";
                        else line_text="           NOT AVAILABLE YET            ";
                     4: line_text="           RANK        SCORE            ";
                     5,6,7,8,9: if (rank_game==0) line_text="            00          ----            ";

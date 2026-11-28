@@ -1,16 +1,17 @@
 // Crossy Road V5 - Smart Mode. 모든 행의 회로를 직접 전개 (반복문 없음).
 module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,
-    row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught);
+    row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style);
     parameter SCROLL_FRAMES = 384; // 자동 스크롤 한 행에 걸리는 프레임
     parameter HOME=3'd0, PLAY=3'd1, PAUSE=3'd2, OVER=3'd3, MENU=3'd4, RANK=3'd5, MODE=3'd6;
     parameter CPU_MOVE_FRAMES=8;
     parameter GRASS=3'd0, ROAD=3'd1, RIVER=3'd2, RAIL=3'd3, LEAF=3'd4;
+    output [3:0] lane_style;
     input clk,rst,frame_tick;
     input [4:0] key,command;
     input [9:0] x,y;
     output reg [2:0] state;
-    output reg [1:0] difficulty; // 0: general, 1: CPU easy, 2: smart auto play
+    output reg [2:0] difficulty; // 0 GENERAL, 1 EASY, 2 SMART, 3 NORMAL, 4 HARD
     output reg [9:0] player_x;
     output reg [3:0] player_y; // 1~15: 화면 행, 0: 위쪽 예비 행
     output [9:0] player_top;
@@ -123,8 +124,24 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [9:0] surface_x;
     assign high_y=map_y+8;
     assign high_grass=(x<632 && high_y<512 && kind[high_y[8:5]]==GRASS);
-    assign surface_x=high_grass ? x+8 : x;
-    assign render_row=high_grass ? high_y[8:5] : map_y[8:5];
+    // 차량과 통나무의 윗면을 4화면픽셀 높이에서 읽는다.
+    wire [9:0] raised_x,raised_local,raised_offset;
+    wire [3:0] raised_row;
+    wire lane_top;
+    assign raised_x=x+10'd8;
+    assign raised_row=high_y[8:5];
+    assign raised_offset=offset[raised_row];
+    assign raised_local=(raised_x>=raised_offset) ? raised_x-raised_offset : raised_x+11'd640-raised_offset;
+    assign lane_top=(x<632 && high_y<512 && high_y[4:0]>=4 && high_y[4:0]<26 &&
+        ((kind[raised_row]==ROAD && (mask[raised_row][raised_local[9:5]] || blue_mask[raised_row][raised_local[9:5]])) ||
+         (kind[raised_row]==RIVER && mask[raised_row][raised_local[9:5]])));
+    wire [4:0] tile_left,tile_right;
+    assign tile_left=(render_x[9:5]==0) ? 5'd19 : render_x[9:5]-1'b1;
+    assign tile_right=(render_x[9:5]==19) ? 5'd0 : render_x[9:5]+1'b1;
+    assign lane_style={lane_top,direction[render_row],small_car_on || !render_mask[tile_left],
+                       small_car_on || !render_mask[tile_right]};
+    assign surface_x=(high_grass || lane_top) ? x+8 : x;
+    assign render_row=(high_grass || lane_top) ? high_y[8:5] : map_y[8:5];
     // 수관의 윗면(14px)과 측면(8px)을 독립적으로 역투영한다.
     wire [10:0] crown_x,crown_y,side_x,side_y;
     wire crown_on,side_on;
@@ -137,7 +154,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         mask[side_y[8:5]][side_x[9:5]] && side_x[4:0]>=4 && side_x[4:0]<28 &&
         side_y[4:0]>=4 && side_y[4:0]<28);
     assign row_pixel=crown_on ? crown_y[4:0] : side_on ? side_y[4:0] :
-                     high_grass ? high_y[4:0] : map_y[4:0];
+                     (high_grass || lane_top) ? high_y[4:0] : map_y[4:0];
     assign terrain=crown_on ? 3'd5 : side_on ? ((side_x[4:0]>side_y[4:0]) ? 3'd6 : 3'd7) : kind[render_row];
     assign render_offset = offset[render_row];
     assign render_mask = mask[render_row];
@@ -167,7 +184,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign shift_row = scroll_sum>=32;
     assign next_scroll_px = scroll_sum[4:0];
     // A는 홈, MODE의 1/2/5는 게임, C는 새 게임. B는 이전 페이지.
-    assign reset_map = ((state==MODE && (frame_command==5'h11 || frame_command==5'h12 || frame_command==5'h15)) ||
+    assign reset_map = ((state==MODE && (frame_command==5'h11 || frame_command==5'h12 || frame_command==5'h13 || frame_command==5'h14 || frame_command==5'h15)) ||
                         ((state==PAUSE || state==OVER) && frame_command==5'h1C) ||
                         ((state!=HOME) && frame_command==5'h1A && state!=PLAY) ||
                         (state==MENU && frame_command==5'h1B));
@@ -305,8 +322,8 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 end
             end
             RIVER: begin
-                if (new_short) new_mask=random_reg[6] ? 20'h33333 : 20'h66666;
-                else new_mask=random_reg[6] ? 20'h7BDEF : 20'hEF7BD;
+                if (new_short) new_mask=random_reg[6] ? 20'hCCF30 : 20'h66798;
+                else new_mask=random_reg[6] ? 20'hF3CCC : 20'h79E66;
             end
             LEAF: begin
                 new_mask=random_reg[6] ? 20'hAAAAA : 20'h55555;
@@ -382,6 +399,8 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 MODE: begin
                     if (frame_command==5'h11) begin difficulty<=0; state<=PLAY; end
                     else if (frame_command==5'h12) begin difficulty<=1; state<=PLAY; end
+                    else if (frame_command==5'h13) begin difficulty<=3; state<=PLAY; end
+                    else if (frame_command==5'h14) begin difficulty<=4; state<=PLAY; end
                     else if (frame_command==5'h15) begin difficulty<=2; state<=PLAY; end
                     else if (frame_command==5'h1B) state<=MENU;
                     else if (frame_command==5'h1A) state<=HOME;
@@ -433,7 +452,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             kind[0]<=GRASS; mask[0]<=20'h72071; blue_mask[0]<=20'h00000; direction[0]<=0; offset[0]<=0; lane_fast[0]<=0;
             kind[1]<=ROAD; mask[1]<=20'h0060C; blue_mask[1]<=20'h10000; direction[1]<=1; offset[1]<=0; lane_fast[1]<=0;
             kind[2]<=GRASS; mask[2]<=20'h4C0CE; blue_mask[2]<=20'h00000; direction[2]<=0; offset[2]<=0; lane_fast[2]<=0;
-            kind[3]<=RIVER; mask[3]<=20'h7BDEF; blue_mask[3]<=20'h00000; direction[3]<=1; offset[3]<=0; lane_fast[3]<=0;
+            kind[3]<=RIVER; mask[3]<=20'hF3CCC; blue_mask[3]<=20'h00000; direction[3]<=1; offset[3]<=0; lane_fast[3]<=0;
             kind[4]<=GRASS; mask[4]<=20'h00000; blue_mask[4]<=20'h00000; direction[4]<=0; offset[4]<=0; lane_fast[4]<=0;
             kind[5]<=LEAF; mask[5]<=20'h55555; blue_mask[5]<=20'h00000; direction[5]<=0; offset[5]<=0; lane_fast[5]<=0;
             kind[6]<=GRASS; mask[6]<=20'h00000; blue_mask[6]<=20'h00000; direction[6]<=0; offset[6]<=0; lane_fast[6]<=0;
@@ -451,7 +470,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 kind[0]<=GRASS; mask[0]<=20'h72071; blue_mask[0]<=20'h00000; direction[0]<=0; offset[0]<=0; lane_fast[0]<=0;
                 kind[1]<=ROAD; mask[1]<=20'h0060C; blue_mask[1]<=20'h10000; direction[1]<=1; offset[1]<=0; lane_fast[1]<=0;
                 kind[2]<=GRASS; mask[2]<=20'h4C0CE; blue_mask[2]<=20'h00000; direction[2]<=0; offset[2]<=0; lane_fast[2]<=0;
-                kind[3]<=RIVER; mask[3]<=20'h7BDEF; blue_mask[3]<=20'h00000; direction[3]<=1; offset[3]<=0; lane_fast[3]<=0;
+                kind[3]<=RIVER; mask[3]<=20'hF3CCC; blue_mask[3]<=20'h00000; direction[3]<=1; offset[3]<=0; lane_fast[3]<=0;
                 kind[4]<=GRASS; mask[4]<=20'h00000; blue_mask[4]<=20'h00000; direction[4]<=0; offset[4]<=0; lane_fast[4]<=0;
                 kind[5]<=LEAF; mask[5]<=20'h55555; blue_mask[5]<=20'h00000; direction[5]<=0; offset[5]<=0; lane_fast[5]<=0;
                 kind[6]<=GRASS; mask[6]<=20'h00000; blue_mask[6]<=20'h00000; direction[6]<=0; offset[6]<=0; lane_fast[6]<=0;
@@ -464,7 +483,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 kind[13]<=GRASS; mask[13]<=20'h00000; blue_mask[13]<=20'h00000; direction[13]<=0; offset[13]<=0; lane_fast[13]<=0;
                 kind[14]<=GRASS; mask[14]<=20'h00000; blue_mask[14]<=20'h00000; direction[14]<=0; offset[14]<=0; lane_fast[14]<=0;
                 kind[15]<=GRASS; mask[15]<=20'h00000; blue_mask[15]<=20'h00000; direction[15]<=0; offset[15]<=0; lane_fast[15]<=0;
-            end else if (state==HOME || (state==PLAY && frame_command!=5'h1D && !player_crash)) begin
+            end else if (state==OVER || state==HOME || (state==PLAY && frame_command!=5'h1D && !player_crash)) begin
                 if (shift_row) begin
                     kind[15]<=kind[14]; mask[15]<=mask[14]; blue_mask[15]<=blue_mask[14]; direction[15]<=direction[14]; offset[15]<=next_offset[14]; lane_fast[15]<=lane_fast[14];
                     kind[14]<=kind[13]; mask[14]<=mask[13]; blue_mask[14]<=blue_mask[13]; direction[14]<=direction[13]; offset[14]<=next_offset[13]; lane_fast[14]<=lane_fast[13];
@@ -513,6 +532,8 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             if (reset_map) begin
                 player_x<=336; player_y<=15; started<=0; scroll_count<=0; scroll_px<=0; follow_camera<=0;
                 train_count<=0; distance<=0; best_distance<=0; dig3<=0; dig2<=0; dig1<=0; dig0<=0;
+            end else if (state==OVER) begin
+                train_count<=next_train_count;
             end else if (state==HOME) begin
                 player_x<=move_x; player_y<=move_y; distance<=move_distance;
                 train_count<=next_train_count;
@@ -550,7 +571,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     end
     // 파란 닭: 5개 후보를 병렬 검사하고 거리/위험도 기준으로 선택한다.
     // CPU_MOVE_FRAMES만 변경해도 반응 속도를 조정할 수 있다.
-    assign cpu_visible = (difficulty==1 && cpu_active && state==PLAY);
+    wire tag_mode;
+    assign tag_mode=(difficulty==1 || difficulty==3 || difficulty==4);
+    assign cpu_visible = (tag_mode && cpu_active && state==PLAY);
     assign cpu_top = ({1'b0,cpu_y,5'b0}-10'd32)+scroll_px;
     assign player_crash = frame_crash || frame_caught;
     // 술래잡기: CPU 좌표 -> 플레이어 다음 위치.
@@ -563,7 +586,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     // 화면 이탈 검사는 15행에서만 가능. 그 행에는 빠른 카메라가 작동하지 않는다.
     assign ai_scroll_step=smart_mode ? ((started && auto_pixel) ? 5'd1 : 5'd0) : easy_scroll_step;
     wire cpu_move_due;
-    assign cpu_move_due = (cpu_timer>=CPU_MOVE_FRAMES-1);
+    assign cpu_move_due = (difficulty==1) ? (cpu_timer>=3*CPU_MOVE_FRAMES-1) :
+                          (difficulty==3) ? (cpu_timer>=2*CPU_MOVE_FRAMES-1) :
+                                            (cpu_timer>=CPU_MOVE_FRAMES-1);
     reg [9:0] cpu_next_x;
     reg [3:0] cpu_next_y;
     reg [2:0] cpu_choice;
@@ -786,7 +811,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         else smart_choice<=cpu_choice;
     end
     // 두 닭의 가로 영역이 겹치고 같은 행에 있으면 술래잡기 종료.
-    assign cpu_caught = (difficulty==1 && cpu_active && started && cpu_safe &&
+    assign cpu_caught = (tag_mode && cpu_active && started && cpu_safe &&
                          cpu_next_y==easy_target_y &&
                          cpu_next_x+11'd20>easy_target_x && easy_target_x+11'd20>cpu_next_x);
     // 장애물 충돌 또는 화면 이탈 시 CPU는 뒤쪽 안전 초원에서 재등장한다.
@@ -805,7 +830,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                 if (frame_smart_choice!=0 || cpu_move_due) cpu_timer<=0;
                 else cpu_timer<=cpu_timer+1'b1;
                 if (frame_smart_choice!=0) cpu_last<=frame_smart_choice;
-            end else if (state==PLAY && difficulty==1 && frame_command!=5'h1D && !player_crash) begin
+            end else if (state==PLAY && tag_mode && frame_command!=5'h1D && !player_crash) begin
                 if (started || begin_run) begin
                     if (!cpu_active) begin
                         if (spawn15 || spawn14 || spawn13) begin
@@ -815,7 +840,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                             else cpu_y<=13;
                             cpu_timer<=0; cpu_last<=0;
                         end
-                    end else if (!chosen_cpu_safe) begin
+                    end else if (!chosen_cpu_safe || (shift_row && chosen_cpu_y==15)) begin
                         cpu_active<=0; cpu_timer<=0; cpu_last<=0;
                     end else begin
                         cpu_x<=chosen_cpu_x;
