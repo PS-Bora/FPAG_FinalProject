@@ -1,0 +1,64 @@
+Crossy Road V4 - Zybo Z7-20 / Vivado / Verilog-2001
+기준: Crossy_Road_Zybo_V3.zip
+
+1. 적용 방법
+- V3 프로젝트를 백업한다.
+- Design Sources의 game_core.v, graph_mod.v, vga_renderer.v, text_renderer.v를 교체한다.
+- cpu_candidate.v (신규 RTL)를 Design Sources에 추가한다.
+- 새 프로젝트라면 rtl 폴더의 15개 파일을 전부 추가한다.
+- Simulation Sources: tb_game.v, tb_progress.v, tb_render.v, tb_top.v 교체, tb_cpu.v 추가. tb_rank.v는 그대로.
+  각 테스트벤치를 별도로 Set as Top 하여 Run Behavioral Simulation. Design Top은 top으로 유지.
+- 기존 clk_wiz_0 IP (125 MHz -> 25.17397 MHz, reset/locked), zybo.xdc, 핀 및 주변장치 유지.
+  VGA JB/JC, 키패드 JE, SSD JD. 추가 IP 없음.
+- Run Synthesis -> Run Implementation -> Generate Bitstream -> Program Device.
+- ZIP은 소스 패키지이며 Vivado .xpr/bitstream 및 Clocking Wizard IP 자체는 미포함.
+
+2. 맵과 난이도
+- 도로와 통나무 강은 각각 최대 8행 연속으로 생성. 9번째는 초원으로 강제 전환.
+  1~7행에서는 LFSR[4] 또는 [5]가 1일 때 동일 지형 계속 생성 (명목상 75%).
+  연속 행의 이동 방향은 번갈아 바뀜. 고정 잎은 기존처럼 초원 사이 한 행만 등장.
+- 일반 도로: 큰 차 2대 + 작은 차 1대, 최소 빈 공간 160px, 속도 2px/frame.
+- 촘촘한 도로: 큰 차 3대 + 작은 차 2대, 최소 빈 공간 64px. 빠른 속도 4px/frame.
+- 긴 통나무 128px (4타일), 한 행 4개, 빈 공간 32px. 짧은 통나무 64px (2타일), 한 행 5개, 빈 공간 64px.
+  통나무 속도는 느림 1px/frame, 빠름 3px/frame. 고정 잎은 0px/frame.
+- 점수 0~29: 빠른 행/촘촘한 도로/짧은 통나무 확률 각각 0%;
+  30~59: 12.5%; 60~89: 25%; 90~119: 37.5%; 120~149: 50%; 150~179: 62.5%; 180 이상: 75%.
+  새 행에만 적용. 실제 LFSR 표본의 조건부 분포는 명목 확률과 다를 수 있음.
+- 기존 기차, 고정 잎, 안전 구역, 카메라 속도와 자동 스크롤 유지.
+
+3. 페이지 및 키
+HOME: 방향키 8/0/F/E로 GENERAL 시작, 첫 입력 실제 이동. A 메뉴.
+MENU: 1 Crossy Road 모드 선택, 2/3 미구현, 7 순위, A/B 홈.
+MODE: 1 GENERAL, 2 EASY (CPU TAG), 3 NORMAL/4 HARD 미구현, A 홈, B 메뉴.
+PLAY: 8 위, 0 왼쪽, F 아래, E 오른쪽, D 일시정지. HUD에 MODE: GENERAL 또는 EASY와 D: PAUSE.
+PAUSE: B 이어하기, C 재시작, A 홈. OVER: C 재시작, A 홈, B 모드 선택.
+RANK: 8 위, F 아래, 0 왼쪽 게임, E 오른쪽 게임, A 홈, B 메뉴.
+  게임 1~3은 순환 이동하며 페이지 변경 시 세로 스크롤 초기화.
+  게임 1 순위는 일반과 EASY의 생존 점수를 합쳐 상위 12개 저장. 게임 2/3은 미구현 안내만.
+  전원 차단 및 BTN3 리셋 시 순위 초기화. 게임오버 때만 기록 (안전구역 전 종료 제외).
+
+4. CPU TAG
+- 플레이어가 시작선을 통과하면 파란 닭을 뒤쪽 안전 초원에 배치하고 추격 시작.
+- 시작 전에는 CPU가 나타나지 않으며 GENERAL에서는 CPU 비활성.
+- game_core.v의 CPU_MOVE_FRAMES=8: 일반 이동 결정 주기 약 0.133초. 즉시 위험한 경우 주기와 무관하게 회피 시도.
+- cpu_candidate.v: 상/하/좌/우/제자리 후보와 좌우 우회 후 다음 행 후보를 검사.
+  같은 맵의 자동차, 기차, 나무, 통나무, 잎, 화면 이탈을 고려.
+  이동 비용은 수평거리 + 세로행거리*32 + 대기/되돌아가기/위험 페널티.
+  8프레임 앞 자동차 이동 범위도 검사하고, 옆 칸에서 다음 행으로 진입 가능하면 비용을 낮춤.
+  통나무 위에 머무르면 같이 이동하며 고정 잎 진입 시 정렬.
+- 같은 행에서 두 닭의 가로 영역이 겹치면 게임오버: CAUGHT BY BLUE CHICKEN.
+- CPU가 모든 후보에서 위험한 경우 사라지고, 플레이어 뒤의 13~15번 안전한 초원 중앙에 재등장.
+  적절한 위치가 없으면 대기. 일시정지에서는 CPU 정지. C 재시작 시 같은 모드로 초기화.
+- 전체 맵 최단 경로 탐색은 아니며 국소적 휴리스틱. 연속 장애물에서 막히거나 회피 실패할 수 있음.
+- CPU_MOVE_FRAMES, 대기 비용(40), 역방향 비용(12), 우회 가산점(비용 -24), 위험 비용(96)을 추후 조절 가능.
+  자동차 예측 범위는 현재 고정 8프레임. 변경하려면 cpu_candidate.v도 수정.
+- 쉬움/보통/어려움별 CPU 지능 조정은 아직 미구현. EASY는 현재 추격 알고리즘의 시험 버전.
+
+5. 검증
+- RTL 15개 / 테스트벤치 6개. 금지된 반복문 및 SystemVerilog 없음.
+- tb_game: 메뉴 및 모드 전환, 순위 이동, 일반/쉬움 시작, 일시정지/재시작.
+- tb_progress: 30점 난이도, 8행 제한, 로그 패턴, 속도, 고정 잎.
+- tb_cpu: 추격, 나무 우회, 일시정지, 태그 판정, 재시작.
+- tb_render: 색상/신호등/고정 잎/HUD/파란 닭/순위 제목.
+- tb_rank: 점수 정렬, tb_top: 전체 연결 및 키패드 입력.
+- VALIDATION.txt 참고. Vivado 및 별도 Verilog 시뮬레이터 미설치 환경이므로 실제 RTL 시뮬레이션, 합성, 타이밍 및 보드 플레이는 아직 미검증.

@@ -1,0 +1,44 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.2 (win64) Build 3064766 Wed Nov 18 09:12:45 MST 2020
+| Date         : Sat Nov 28 21:15:21 2026
+| Host         : [redacted] running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file hierarchy.rpt
+| Design       : top
+| Device       : 7z020clg400-1
+| Design State : Routed
+------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-----------------+-----------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|     Instance    |            Module           | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++-----------------+-----------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| top             |                       (top) |       7085 |       7085 |       0 |    0 | 1177 |      0 |      0 |          0 |
+|   (top)         |                       (top) |        151 |        151 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   u_clk         |                   clk_wiz_0 |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|     inst        | clk_wiz_0_clk_wiz_0_clk_wiz |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|   u_debounce    |                    debounce |         52 |         52 |       0 |    0 |   32 |      0 |      0 |          0 |
+|   u_graph       |                   graph_mod |       5883 |       5883 |       0 |    0 | 1080 |      0 |      0 |          0 |
+|     (u_graph)   |                   graph_mod |         77 |         77 |       0 |    0 |   16 |      0 |      0 |          0 |
+|     u_game      |                   game_core |       5564 |       5564 |       0 |    0 |  825 |      0 |      0 |          0 |
+|     u_input     |                  input_ctrl |         21 |         21 |       0 |    0 |   10 |      0 |      0 |          0 |
+|     u_rank      |                  rank_table |        314 |        314 |       0 |    0 |  196 |      0 |      0 |          0 |
+|     u_renderer  |                vga_renderer |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|       u_font    |                    font_rom |          0 |          0 |       0 |    0 |    0 |      0 |      0 |          0 |
+|     u_score     |               score_display |         25 |         25 |       0 |    0 |   33 |      0 |      0 |          0 |
+|       (u_score) |               score_display |          0 |          0 |       0 |    0 |    1 |      0 |      0 |          0 |
+|       u_scan    |              gen_counter_en |         25 |         25 |       0 |    0 |   32 |      0 |      0 |          0 |
+|   u_keypad      |                      keypad |         44 |         44 |       0 |    0 |   44 |      0 |      0 |          0 |
+|   u_sync_mod    |                    sync_mod |        977 |        977 |       0 |    0 |   21 |      0 |      0 |          0 |
++-----------------+-----------------------------+------------+------------+---------+------+------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

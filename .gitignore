@@ -1,0 +1,11 @@
+# Vivado generated build products (project config/IP sources not blanket ignored)
+.Xil/
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.gen/
+*.jou
+*.log
+*.wdb
+*.bit

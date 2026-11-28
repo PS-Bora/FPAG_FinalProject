@@ -1,0 +1,6 @@
+PASS: 15 RTL, 7 testbenches: forbidden keyword and delimiter checks
+PASS: module interfaces unchanged; exactly four modified RTL; seven shared CPU candidate instances
+PASS: Smart HUD width, digit indices, and pause label position
+PASS: 3840 candidate screen-edge combinations match actual scroll (independent model)
+PASS: smart-best / human-ranking separation model
+NOT RUN: HDL compilation/simulation, Vivado synthesis, timing, board or measured smart score
