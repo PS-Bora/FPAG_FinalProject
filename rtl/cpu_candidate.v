@@ -23,7 +23,7 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
     assign cars=mask|blue;
     always @(*) begin
         result_x=x; safe=legal; danger=0;
-        if (kind==4 && y!=old_y && mask[x[9:5]]) result_x={x[9:5],5'b10000};
+        if (kind==4 && y!=old_y) result_x={x[9:5],5'b10000};
         if (kind==2 && y==old_y) begin
             if (dir) begin
                 if (x+11'd0+speed>630) safe=0;

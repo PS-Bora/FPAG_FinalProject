@@ -21,3 +21,11 @@
 - 원본 V5 프로젝트의 구현 보고서는 docs/FPGA_Report에 보존했다.
 - Vivado 2020.2 배선 후 setup WNS +1.881 ns, hold WHS +0.155 ns, TNS·THS 0 ns, 위반 0건이다. 타이밍 요약·상세 경로·자원·methodology 보고서는 docs/FPGA_Report/v6에 저장했다. 중복 입력 클럭, 외부 지연 및 보드 재검증 항목은 PROJECT_STATUS.md에 기록했다.
 - XSim 회귀 테스트 7개에서 실패 메시지가 없었다. 전체 tb_top 입력 재생 및 실물 보드 검증은 미완료다.
+
+## 2026-11-28 V7 아이소메트릭과 이동 개선
+
+- graph_mod의 VGA 주소 변환과 game_core의 지형 읽기 경로를 수정해 다이아몬드 투영과 높은 초원·수관을 표시한다. vga_renderer에서 높이에 따른 색과 겹침, 발 그림자를 그리며 HUD는 마지막에 그린다.
+- game_core의 통나무 하차 순서를 목적 칸 정렬 → 차단 검사 → 충돌 판정으로 바꿨다. cpu_candidate와 CPU 수직 후보도 착지 좌표를 공유한다.
+- CPU는 앞을 막는 나무의 옆을 따라 이동 방향을 유지하고 벽 끝에서 전진한다. Smart의 초원 목표를 중앙으로 조정했다. 후보 평가와 최종 선택 사이에 레지스터를 추가해 프레임 반영 주기를 유지했다.
+- tb_cpu, tb_progress, tb_render에 벽 우회·중앙 복귀, 통나무 하차 및 캐릭터 깊이·점프 검사를 추가했다.
+- Vivado 2020.2 배선 후 WNS +5.454 ns, WHS +0.075 ns, setup·hold 실패 각각 0/2,477, TNS·THS 0 ns. LUT 8,174개, FF 1,370개, BRAM·DSP 0개. XSim 테스트 7개 통과. 실물 보드 플레이는 미검증이다.

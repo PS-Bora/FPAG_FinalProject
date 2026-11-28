@@ -27,15 +27,43 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     assign rank_score=(difficulty==2 && state==3) ? smart_best : human_rank_score;
     wire rank_valid_raw;
     assign frame_tick=(x==639 && y==479);
+    // 다이아몬드 투영의 역변환. 음수는 12비트 범위 검사에서 제외한다.
+    wire [11:0] world_x,world_y;
+    wire land_visible;
+    assign world_x={2'b0,x}+{1'b0,y,1'b0}-12'd480;
+    assign world_y={1'b0,y,1'b0}+12'd80-{2'b0,x};
+    assign land_visible=(world_x<640 && world_y<480);
+    wire [9:0] px,py,cx,cy;
+    assign px=(12'd560+player_x-player_top-16)>>1;
+    assign py=((12'd416+player_x+player_top)>>2)-24;
+    assign cx=(12'd560+cpu_x-cpu_top-16)>>1;
+    assign cy=((12'd416+cpu_x+cpu_top)>>2)-24;
+
+    reg [9:0] prev_x,prev_top;
+    reg [2:0] hop;
+    wire [3:0] lift;
+    assign lift=(hop==3 || hop==4) ? 8 : (hop==2 || hop==5) ? 5 : (hop!=0) ? 2 : 0;
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin prev_x<=336; prev_top<=448; hop<=0; end
+        else begin
+            prev_x<=player_x; prev_top<=player_top;
+            if (state!=1 && state!=2) hop<=0;
+            else if (state==1) begin
+                if (prev_x+11'd12<player_x || player_x+11'd12<prev_x ||
+                    prev_top+11'd12<player_top || player_top+11'd12<prev_top) hop<=6;
+                else if (frame_tick && hop!=0) hop<=hop-1'b1;
+            end
+        end
+    end
     assign rank_index=rank_scroll+y[8:5]-4'd5;
     input_ctrl u_input(clk,rst,frame_tick,key,key_pulse,command);
-    game_core #(.SCROLL_FRAMES(SCROLL_FRAMES)) u_game(clk,rst,frame_tick,key,command,x,y,state,difficulty,
+    game_core #(.SCROLL_FRAMES(SCROLL_FRAMES)) u_game(clk,rst,frame_tick,key,command,world_x[9:0],world_y[9:0],state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
         started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught);
     rank_table u_rank(clk,rst,(record_score && difficulty!=2),current_score,rank_index,human_rank_score,rank_valid_raw);
     assign rank_valid=(rank_game==0 && rank_valid_raw);
-    vga_renderer u_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught);
+    vga_renderer u_renderer(x,y,state,difficulty,px,py,terrain,object_on,small_car_on,warning_on,
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cx,cy,caught,land_visible,lift,world_x[9:0]);
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

@@ -87,6 +87,14 @@ module tb_progress;
         #160;
         #1;
         if (state!=3) $display("FAIL water collision");
+        // 통나무에서 초원으로 이동할 때 중심을 정렬한 뒤 충돌을 검사한다.
+        u_game.state=1; u_game.started=1; u_game.player_y=8; u_game.player_x=319;
+        u_game.kind[8]=2; u_game.mask[8]=20'hFFFFF;
+        u_game.kind[7]=0; u_game.mask[7]=0;
+        command=5'h18; frame_tick=1;
+        #40 frame_tick=0; command=0;
+        #161;
+        if (player_y!==7 || player_x!==304 || state!==1) $display("FAIL log dismount center");
         $display("tb_progress complete: check FAIL messages");
         $finish;
     end

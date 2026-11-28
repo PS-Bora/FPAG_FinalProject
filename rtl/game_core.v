@@ -117,14 +117,33 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
 
     // 화면 위의 32픽셀짜리 예비 행을 포함해서 좌표 변환.
     assign map_y = y + 11'd32 - scroll_px;
-    assign render_row = map_y[8:5];
-    assign row_pixel = map_y[4:0];
-    assign terrain = kind[render_row];
+    // 4픽셀 높은 초원의 윗면은 역투영에서 두 축을 8씩 이동한다.
+    wire [10:0] high_y;
+    wire high_grass;
+    wire [9:0] surface_x;
+    assign high_y=map_y+8;
+    assign high_grass=(x<632 && high_y<512 && kind[high_y[8:5]]==GRASS);
+    assign surface_x=high_grass ? x+8 : x;
+    assign render_row=high_grass ? high_y[8:5] : map_y[8:5];
+    // 수관의 윗면(14px)과 측면(8px)을 독립적으로 역투영한다.
+    wire [10:0] crown_x,crown_y,side_x,side_y;
+    wire crown_on,side_on;
+    assign crown_x=x+11'd28; assign crown_y=map_y+11'd28;
+    assign side_x=x+11'd16; assign side_y=map_y+11'd16;
+    assign crown_on=(crown_x<640 && crown_y<512 && kind[crown_y[8:5]]==GRASS &&
+        mask[crown_y[8:5]][crown_x[9:5]] && crown_x[4:0]>=4 && crown_x[4:0]<28 &&
+        crown_y[4:0]>=4 && crown_y[4:0]<28);
+    assign side_on=(side_x<640 && side_y<512 && kind[side_y[8:5]]==GRASS &&
+        mask[side_y[8:5]][side_x[9:5]] && side_x[4:0]>=4 && side_x[4:0]<28 &&
+        side_y[4:0]>=4 && side_y[4:0]<28);
+    assign row_pixel=crown_on ? crown_y[4:0] : side_on ? side_y[4:0] :
+                     high_grass ? high_y[4:0] : map_y[4:0];
+    assign terrain=crown_on ? 3'd5 : side_on ? ((side_x[4:0]>side_y[4:0]) ? 3'd6 : 3'd7) : kind[render_row];
     assign render_offset = offset[render_row];
     assign render_mask = mask[render_row];
     assign render_blue = blue_mask[render_row];
-    assign render_x = (x >= render_offset) ? x-render_offset : x+11'd640-render_offset;
-    assign object_pixel = render_x[4:0];
+    assign render_x = (surface_x >= render_offset) ? surface_x-render_offset : surface_x+11'd640-render_offset;
+    assign object_pixel=crown_on ? crown_x[4:0] : side_on ? side_x[4:0] : render_x[4:0];
     assign player_top = ({1'b0,player_y,5'b0} - 10'd32) + scroll_px;
     assign train_active = (train_count>=180 && train_count<276);
     assign train_pos = (train_count-11'd180)<<3;
@@ -132,7 +151,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign next_train_active = (next_train_count>=180 && next_train_count<276);
     assign next_train_pos = (next_train_count-11'd180)<<3;
     // 빨간 신호는 경고 1초 + 기차 통과 동안 켜짐.
-    assign warning_on = (terrain==RAIL && train_count>=120 && train_count<276);
+    assign warning_on = (terrain==GRASS && !high_grass) || (terrain==RAIL && train_count>=120 && train_count<276);
     assign object_on = (terrain==RAIL) ?
         (train_active && x+11'd128>=train_pos && x+11'd128<train_pos+11'd128) :
         render_mask[render_x[9:5]];
@@ -308,12 +327,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             if (distance!=0) move_distance=distance-1'b1;
         end else if (move_command==5'h10 && player_x>=42) move_x=player_x-32;
         else if (move_command==5'h1E && player_x<=598) move_x=player_x+32;
-        // 통나무를 타고 난 뒤 x가 타일 중앙에서 어긋나도, 잎이 있는 칸에
-        // 진입한 경우만 발판 중앙으로 정렬한다. 물에는 정렬하지 않는다.
-        if (move_y!=player_y && kind[move_y]==LEAF) begin
-            tree_mask=mask[move_y];
-            if (tree_mask[move_x[9:5]]) move_x={move_x[9:5],5'b10000};
-        end
+        // 하차 목적 칸 중심을 먼저 정한 뒤 그 좌표로 나무와 충돌을 검사한다.
+        if (move_y!=player_y && (kind[player_y]==RIVER || kind[move_y]==LEAF))
+            move_x={move_x[9:5],5'b10000};
         tree_l=move_x-10; tree_r=move_x+9; tree_mask=mask[move_y];
         if (kind[move_y]==GRASS && (tree_mask[tree_l[9:5]] || tree_mask[tree_r[9:5]])) begin
             move_x=player_x; move_y=player_y; move_distance=distance;
@@ -542,7 +558,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     // 0행은 이동 불가한 예비 행이므로 목표의 방향만 나타낸다.
     assign ai_x=smart_mode ? player_x : cpu_x;
     assign ai_y=smart_mode ? player_y : cpu_y;
-    assign ai_target_x=smart_mode ? player_x : easy_target_x;
+    assign ai_target_x=smart_mode ? ((kind[ai_y]==GRASS) ? 10'd320 : player_x) : easy_target_x;
     assign ai_target_y=smart_mode ? 4'd0 : easy_target_y;
     // 화면 이탈 검사는 15행에서만 가능. 그 행에는 빠른 카메라가 작동하지 않는다.
     assign ai_scroll_step=smart_mode ? ((started && auto_pixel) ? 5'd1 : 5'd0) : easy_scroll_step;
@@ -568,7 +584,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [3:0] cand_up_y;
     wire safe_up;
     wire [11:0] cost_up;
-    assign cand_up_x=ai_x;
+    wire [9:0] vertical_x;
+    assign vertical_x=(kind[ai_y]==RIVER) ? {ai_x[9:5],5'b10000} : ai_x;
+    assign cand_up_x=vertical_x;
     assign cand_up_y=ai_y-1'b1;
     cpu_candidate u_cpu_up(cand_up_x,cand_up_y,ai_y,(ai_y>1),
         kind[cand_up_y],mask[cand_up_y],blue_mask[cand_up_y],next_offset[cand_up_y],
@@ -579,7 +597,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [3:0] cand_down_y;
     wire safe_down;
     wire [11:0] cost_down;
-    assign cand_down_x=ai_x;
+    assign cand_down_x=vertical_x;
     assign cand_down_y=ai_y+1'b1;
     cpu_candidate u_cpu_down(cand_down_x,cand_down_y,ai_y,(ai_y<15),
         kind[cand_down_y],mask[cand_down_y],blue_mask[cand_down_y],next_offset[cand_down_y],
@@ -628,26 +646,135 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         ((cost_left>24) ? cost_left-12'd24 : 12'd0) : cost_left;
     assign adjust_right_cost=(probe_legal && !direct_safe && probe_right_safe) ?
         ((cost_right>24) ? cost_right-12'd24 : 12'd0) : cost_right;
+    reg following_wall;
+    reg [3:0] wall_row;
+    wire forward_tree;
+    assign forward_tree=(ai_y>1 && kind[cand_up_y]==GRASS && mask[cand_up_y][ai_x[9:5]]);
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin following_wall<=0; wall_row<=0; end
+        else if (frame_commit) begin
+            if (reset_map || state!=PLAY) following_wall<=0;
+            else if (frame_command!=5'h1D && !player_crash) begin
+                if (!following_wall && forward_tree) begin
+                    following_wall<=1;
+                    wall_row<=ai_y+shift_row;
+                end else if (following_wall && ai_y<wall_row && !forward_tree && safe_up)
+                    following_wall<=0;
+                else if (shift_row && wall_row<15) wall_row<=wall_row+1'b1;
+            end
+        end
+    end
+    reg [2:0] detour;
     always @(*) begin
-        cpu_next_x=out_wait_x; cpu_next_y=ai_y;
-        cpu_choice=0; cpu_safe=safe_wait; cpu_cost=cost_wait;
+        detour=0;
+        // 벽을 오른손에 두고 오른쪽, 직진, 왼쪽, 후진 순서로 안전한 칸을 찾는다.
+        case (cpu_last)
+            1: begin
+                if (safe_right) detour=4;
+                else if (safe_up) detour=1;
+                else if (safe_left) detour=3;
+                else if (safe_down) detour=2;
+            end
+            2: begin
+                if (safe_left) detour=3;
+                else if (safe_down) detour=2;
+                else if (safe_right) detour=4;
+                else if (safe_up) detour=1;
+            end
+            3: begin
+                if (safe_up) detour=1;
+                else if (safe_left) detour=3;
+                else if (safe_down) detour=2;
+                else if (safe_right) detour=4;
+            end
+            4: begin
+                if (safe_down) detour=2;
+                else if (safe_right) detour=4;
+                else if (safe_up) detour=1;
+                else if (safe_left) detour=3;
+            end
+            default: begin
+                if (safe_left) detour=3;
+                else if (safe_right) detour=4;
+                else if (safe_down) detour=2;
+            end
+        endcase
+        if (following_wall && ai_y==wall_row && !forward_tree && safe_up) detour=1;
+        // 긴 벽 옆에서는 같은 방향을 유지하고, 막힌 끝에서만 돌아선다.
+        if (forward_tree && cpu_last!=2 && (safe_left || safe_right)) begin
+            if (cpu_last==3 && safe_left) detour=3;
+            else if (cpu_last==4 && safe_right) detour=4;
+            else if (safe_left && (!safe_right || ai_x>=320)) detour=3;
+            else detour=4;
+        end
+    end
+    // 후보 계산과 최종 비교 사이에 픽셀 클럭 레지스터를 둔다.
+    reg safe_wait_q, safe_up_q, safe_down_q, safe_left_q, safe_right_q;
+    reg [9:0] out_wait_x_q, out_up_x_q, out_down_x_q, out_left_x_q, out_right_x_q;
+    reg [11:0] cost_wait_q, cost_up_q, cost_down_q, adjust_left_cost_q, adjust_right_cost_q;
+    reg [2:0] detour_q;
+    reg use_detour_q,prefer_left_q,prefer_right_q;
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            safe_wait_q<=0; safe_up_q<=0; safe_down_q<=0; safe_left_q<=0; safe_right_q<=0;
+            out_wait_x_q<=0; out_up_x_q<=0; out_down_x_q<=0; out_left_x_q<=0; out_right_x_q<=0;
+            cost_wait_q<=0; cost_up_q<=0; cost_down_q<=0; adjust_left_cost_q<=0; adjust_right_cost_q<=0;
+            detour_q<=0;
+            use_detour_q<=0; prefer_left_q<=0; prefer_right_q<=0;
+        end else begin
+            safe_wait_q<=safe_wait;
+            safe_up_q<=safe_up;
+            safe_down_q<=safe_down;
+            safe_left_q<=safe_left;
+            safe_right_q<=safe_right;
+            out_wait_x_q<=out_wait_x;
+            out_up_x_q<=out_up_x;
+            out_down_x_q<=out_down_x;
+            out_left_x_q<=out_left_x;
+            out_right_x_q<=out_right_x;
+            cost_wait_q<=cost_wait;
+            cost_up_q<=cost_up;
+            cost_down_q<=cost_down;
+            adjust_left_cost_q<=adjust_left_cost;
+            adjust_right_cost_q<=adjust_right_cost;
+            detour_q<=detour;
+            use_detour_q<=(smart_mode || ai_target_y<ai_y) &&
+                (forward_tree || (following_wall && ai_y>=wall_row));
+            prefer_left_q<=smart_mode && kind[ai_y]==GRASS && ai_x>336;
+            prefer_right_q<=smart_mode && kind[ai_y]==GRASS && ai_x<304;
+        end
+    end
+    always @(*) begin
+        cpu_next_x=out_wait_x_q; cpu_next_y=ai_y;
+        cpu_choice=0; cpu_safe=safe_wait_q; cpu_cost=cost_wait_q;
         // 이동 주기가 되거나 제자리가 위험하면 회피 동작 허용.
-        if (cpu_move_due || !safe_wait) begin
-            if (safe_up && (!cpu_safe || cost_up<cpu_cost)) begin
-                cpu_next_x=out_up_x; cpu_next_y=cand_up_y;
-                cpu_choice=3'd1; cpu_safe=1; cpu_cost=cost_up;
+        if (cpu_move_due || !safe_wait_q) begin
+            if (safe_up_q && (!cpu_safe || cost_up_q<cpu_cost)) begin
+                cpu_next_x=out_up_x_q; cpu_next_y=cand_up_y;
+                cpu_choice=3'd1; cpu_safe=1; cpu_cost=cost_up_q;
             end
-            if (safe_down && (!cpu_safe || cost_down<cpu_cost)) begin
-                cpu_next_x=out_down_x; cpu_next_y=cand_down_y;
-                cpu_choice=3'd2; cpu_safe=1; cpu_cost=cost_down;
+            if (safe_down_q && (!cpu_safe || cost_down_q<cpu_cost)) begin
+                cpu_next_x=out_down_x_q; cpu_next_y=cand_down_y;
+                cpu_choice=3'd2; cpu_safe=1; cpu_cost=cost_down_q;
             end
-            if (safe_left && (!cpu_safe || adjust_left_cost<cpu_cost)) begin
-                cpu_next_x=out_left_x; cpu_next_y=cand_left_y;
-                cpu_choice=3'd3; cpu_safe=1; cpu_cost=adjust_left_cost;
+            if (safe_left_q && (!cpu_safe || (adjust_left_cost_q<cpu_cost || (prefer_left_q && adjust_left_cost_q==cpu_cost)))) begin
+                cpu_next_x=out_left_x_q; cpu_next_y=cand_left_y;
+                cpu_choice=3'd3; cpu_safe=1; cpu_cost=adjust_left_cost_q;
             end
-            if (safe_right && (!cpu_safe || adjust_right_cost<cpu_cost)) begin
-                cpu_next_x=out_right_x; cpu_next_y=cand_right_y;
-                cpu_choice=3'd4; cpu_safe=1; cpu_cost=adjust_right_cost;
+            if (safe_right_q && (!cpu_safe || (adjust_right_cost_q<cpu_cost || (prefer_right_q && adjust_right_cost_q==cpu_cost)))) begin
+                cpu_next_x=out_right_x_q; cpu_next_y=cand_right_y;
+                cpu_choice=3'd4; cpu_safe=1; cpu_cost=adjust_right_cost_q;
+            end
+            if (use_detour_q) begin
+                case (detour_q)
+                    1: begin cpu_next_x=out_up_x_q; cpu_next_y=cand_up_y; end
+                    2: begin cpu_next_x=out_down_x_q; cpu_next_y=cand_down_y; end
+                    3: begin cpu_next_x=out_left_x_q; cpu_next_y=ai_y; end
+                    4: begin cpu_next_x=out_right_x_q; cpu_next_y=ai_y; end
+                    default: begin cpu_next_x=out_wait_x_q; cpu_next_y=ai_y; end
+                endcase
+                cpu_choice=detour_q;
+                cpu_safe=(detour_q!=0 || safe_wait_q);
             end
         end
     end
@@ -659,9 +786,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         else smart_choice<=cpu_choice;
     end
     // 두 닭의 가로 영역이 겹치고 같은 행에 있으면 술래잡기 종료.
-    assign cpu_caught = (difficulty==1 && cpu_active && started && chosen_cpu_safe &&
-                         chosen_cpu_y==easy_target_y &&
-                         chosen_cpu_x+11'd20>easy_target_x && easy_target_x+11'd20>chosen_cpu_x);
+    assign cpu_caught = (difficulty==1 && cpu_active && started && cpu_safe &&
+                         cpu_next_y==easy_target_y &&
+                         cpu_next_x+11'd20>easy_target_x && easy_target_x+11'd20>cpu_next_x);
     // 장애물 충돌 또는 화면 이탈 시 CPU는 뒤쪽 안전 초원에서 재등장한다.
     // 플레이어보다 앞에 순간이동하지 않는다.
     wire spawn15,spawn14,spawn13;
@@ -723,11 +850,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             if (frame_move) begin
                 easy_target_x<=final_x; easy_target_y<=move_y; easy_scroll_step<=scroll_step;
             end
-            if (frame_cpu) begin
+            if (frame_collision) begin
                 chosen_cpu_x<=cpu_next_x; chosen_cpu_y<=cpu_next_y;
                 chosen_cpu_move<=cpu_choice; chosen_cpu_safe<=cpu_safe;
-            end
-            if (frame_collision) begin
                 frame_caught<=cpu_caught;
                 frame_crash<=crash;
             end
