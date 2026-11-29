@@ -57,12 +57,11 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     assign csy=y-cpu_top-21-(csx>>2);
     wire grid_line;
     assign grid_line=(world_x[4:0]==0 || row_pixel==0) && x%3==0;
-    wire [11:0] above_bank,sky_pixel,train_rgb;
+    wire [11:0] above_bank,sky_pixel;
     wire [5:0] skyline_row;
     assign above_bank=0-world_x;
     assign skyline_row=above_bank>=189 ? 0 : 63-above_bank/3;
     valley_sky u_sky(x[7:1],skyline_row,sky_pixel);
-    valley_train u_train({lane_style[1:0],object_pixel},row_pixel,train_rgb);
     wire [4:0] seam;
     assign seam=world_x[4:0]+{2'b0,x[4:2]}+{3'b0,x[6:5]};
     font_rom u_font({char_addr,glyph_row},font_word);
@@ -96,7 +95,6 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                     if (world_x>=317 && world_x<323 && row_pixel>=16 && row_pixel<23)
                         rgb=warning_on ? 12'h151 : 12'h2F3;
                 end
-                if (object_on && train_rgb!=0) rgb=train_rgb;
             end
             4: begin
                 rgb=12'h27C;

@@ -1,7 +1,8 @@
 // Sample one screen-facing sprite along the projected centre of a lane.
-module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,pixel,foot);
+module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,train_count,pixel,foot);
     input [9:0] x,offset;
     input [4:0] row_pixel;
+    input [8:0] train_count;
     input near_lane,direction;
     input [2:0] terrain;
     input [31:0] mask,blue;
@@ -28,6 +29,13 @@ module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,pix
     assign u=(!direction && kind==2) ? 63-along :
              (!direction && kind==3) ? 31-along : along;
     assign line={!near_lane,row_pixel};
-    scenery_rom u_rom(kind,u,line,pixel);
+    wire [10:0] train_front,train_col;
+    wire [11:0] train_rgb,scenery_rgb;
+    assign train_front=(train_count-11'd180)<<3;
+    assign train_col=anchor+11'd128-train_front;
+    valley_train u_train(train_col[6:0],line,train_rgb);
+    scenery_rom u_rom(kind,u,line,scenery_rgb);
+    assign pixel=(terrain==3 && anchor<640 && train_count>=180 &&
+                  train_count<276 && train_col<128) ? train_rgb : scenery_rgb;
     assign foot=10'd16+(near_lane ? 32 : 0)-row_pixel;
 endmodule

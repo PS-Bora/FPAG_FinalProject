@@ -17,6 +17,14 @@ module tb_render;
     reg [2:0] art_kind;
     wire [11:0] art;
     scenery_rom u_art(art_kind,6'd16,6'd40,art);
+    reg [9:0] rail_x;
+    reg [4:0] rail_y;
+    reg roof;
+    reg [8:0] train_time;
+    wire [11:0] rail_rgb;
+    wire [9:0] rail_foot;
+    scenery_lane u_rail(rail_x,rail_y,roof,3'd3,32'd0,32'd0,10'd0,1'b0,
+        train_time,rail_rgb,rail_foot);
     initial begin
         lane_style=4'b1111; lift=0; rank_game=0; cpu_visible=0; caught=0; cpu_x=300; cpu_top=192;
         x=100; y=200; player_x=336; player_top=448;
@@ -55,6 +63,15 @@ module tb_render;
         art_kind=2; #1 if (art!==12'hFD3) $display("FAIL sprite 2");
         art_kind=3; #1 if (art!==12'h4BF) $display("FAIL sprite 3");
         art_kind=4; #1 if (art!==12'h643) $display("FAIL sprite 4");
+        // Same carriage column, roof above the rail row and wheels at its foot.
+        train_time=226; roof=1; rail_x=279; rail_y=22;
+        #1 if (rail_rgb!==12'h677) $display("FAIL raised train roof");
+        roof=0; rail_x=307; rail_y=18;
+        #1 if (rail_rgb!==12'h555) $display("FAIL train wheel");
+        train_time=179;
+        #1 if (rail_rgb!==0) $display("FAIL train before arrival");
+        train_time=276;
+        #1 if (rail_rgb!==0) $display("FAIL train after departure");
         $display("tb_render complete: check FAIL messages");
         $finish;
     end
