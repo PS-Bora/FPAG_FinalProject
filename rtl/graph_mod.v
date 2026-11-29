@@ -36,15 +36,20 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     wire [11:0] anchor_x,anchor_y;
     assign anchor_x=168+(player_x>>1);
     assign anchor_y=16+(player_top>>1)+192;
-    assign world_x=anchor_x+(x>>1)+y-500;
-    assign world_y=anchor_y+y-(x>>1)-180;
+    // A 48 x 24 diamond leaves both sides of the continuous valley in view.
+    wire [11:0] view_col,view_row;
+    assign view_col=(x*2)/3;
+    assign view_row=(y*4)/3;
+    assign world_x=anchor_x+view_col+view_row-586;
+    assign world_y=anchor_y+view_row-view_col-160;
     assign land_visible=(world_x<640 && world_y<480);
     wire [9:0] px,py,cx,cy;
     wire [11:0] cpu_screen_x,cpu_screen_y;
-    assign px=320+player_x-anchor_x-player_top-16+anchor_y;
-    assign py=(12'd632+player_x+player_top+16-anchor_x-anchor_y)>>1;
-    assign cpu_screen_x=320+cpu_x-anchor_x-cpu_top-16+anchor_y;
-    assign cpu_screen_y=(12'd632+cpu_x+cpu_top+16-anchor_x-anchor_y)>>1;
+    // Positive biases keep subtraction and division valid at both map edges.
+    assign px=((12'd1024+player_x-anchor_x-player_top-16+anchor_y)*3)/4-448;
+    assign py=((12'd1024+player_x+player_top+16-anchor_x-anchor_y)*3)/8-128;
+    assign cpu_screen_x=((12'd1024+cpu_x-anchor_x-cpu_top-16+anchor_y)*3)/4-448;
+    assign cpu_screen_y=((12'd1024+cpu_x+cpu_top+16-anchor_x-anchor_y)*3)/8-128;
     assign cx=cpu_screen_x[9:0];
     assign cy=cpu_screen_y[9:0];
     wire cpu_in_view;
@@ -106,7 +111,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     assign rank_valid_raw=(rank_mode==0) ? rank_valid_0 : (rank_mode==1) ? rank_valid_1 : (rank_mode==2) ? rank_valid_2 : (rank_mode==3) ? rank_valid_3 : rank_valid_4;
     assign rank_valid=(rank_game==0 && rank_valid_raw);
     vga_renderer u_renderer(x,y,state,(state==5 ? rank_mode : difficulty),px,py,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)),sprite,sprite_foot);
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,land_visible,lift,world_x,lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)),sprite,sprite_foot);
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

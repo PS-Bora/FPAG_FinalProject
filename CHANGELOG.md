@@ -60,3 +60,11 @@
 rtl/graph_mod.v에서 한 칸의 두 화면 축을 (32,16), (-32,16)으로 맞췄다. rtl/vga_renderer.v는 행·열 경계에서 가로 3픽셀마다 점 하나를 찍는다. rtl/scenery_rom.v는 제공된 원화에서 추출한 버스·승용차·통나무·나무의 RGB444 색을 저장한다. rtl/scenery_lane.v와 rtl/game_core.v는 현재 행 및 앞을 가리는 이웃 행을 함께 읽어 바닥과 다른 높이로 물체를 표시한다.
 
 Vivado Design Sources에는 루트 rtl의 scenery_lane.v, scenery_rom.v도 필요하다. XSim에서 tb_render, tb_v9, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_traffic 실행 및 실패 메시지 부재를 확인했다. sim/tb_render.v에서 원화 네 종류의 표본 픽셀을 검사했다. docs/v11_game.png는 9행 일반 모드에서 캡처한 640×480 RGB444 출력이다. 합성 자원, 배선 타이밍, 실물 보드는 미확인이다.
+
+## V12 — 2026-11-29 대각선 지형과 산림 배경
+
+rtl/vga_renderer.v의 화면 고정 상하 절단선을 제거했다. 월드 x가 0보다 작은 쪽은 산과 숲, 640 이상인 쪽은 잔디 아래의 흙과 암석으로 이어진다. rtl/graph_mod.v의 화면 투영은 한 칸 48×24픽셀로 양쪽 지형을 함께 보여준다. 기존 점선 위상과 실제 32×32 충돌 타일은 유지한다.
+
+rtl/valley_art.v는 산림 배경과 제공한 예시에서 추출한 열차 RGB444 데이터를 담는다. Vivado Design Sources에 이 파일을 포함해야 한다. rtl/game_core.v에서 열차의 이동 위치에 맞춰 그림 좌표를 계산하며, 지나간 빈 초원에 표시용 나무를 배치한다. 도로 차선, 물결, 흙 단면과 잔디 명암은 vga_renderer.v에서 그린다.
+
+docs/v12_game.png는 일반 모드 9행과 열차 타이머 226을 지정해 XSim으로 캡처한 640×480 프레임이다. 투영 변경 뒤 게임·CPU·진행·순위·스마트·교통 회귀 6종을 실행했다. 최종 산림 및 열차 적용 후 프레임 캡처와 tb_render, tb_v9를 재실행했고 FAIL 메시지가 없었다. V12 합성 자원·배선 타이밍·실물 보드는 미검증이다.

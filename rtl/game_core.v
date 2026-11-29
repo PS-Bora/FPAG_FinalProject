@@ -303,14 +303,20 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign render_row=map_y[10:5];
     assign surface_x=x;
     assign row_pixel=map_y[4:0];
-    assign lane_style={1'b0,view_dir[render_row],2'b00};
+    wire [6:0] train_pixel;
+    assign train_pixel=x-train_pos;
+    assign lane_style={render_row[0],view_dir[render_row],train_pixel[6:5]};
     wire [5:0] near_row;
     assign near_row=render_row+1'b1;
     wire [11:0] far_pixel,near_pixel;
     wire [9:0] far_depth,near_depth;
-    scenery_lane u_far(x,map_y[4:0],1'b0,view_kind[render_row],view_mask[render_row],
+    scenery_lane u_far(x,map_y[4:0],1'b0,view_kind[render_row],
+        (render_row>=16 && view_kind[render_row]==GRASS && view_mask[render_row]==0) ?
+        (render_row[0] ? 32'h00044082 : 32'h00012208) : view_mask[render_row],
         view_blue[render_row],view_offset[render_row],view_dir[render_row],far_pixel,far_depth);
-    scenery_lane u_near(x,map_y[4:0],1'b1,view_kind[near_row],view_mask[near_row],
+    scenery_lane u_near(x,map_y[4:0],1'b1,view_kind[near_row],
+        (near_row>=16 && view_kind[near_row]==GRASS && view_mask[near_row]==0) ?
+        (near_row[0] ? 32'h00044082 : 32'h00012208) : view_mask[near_row],
         view_blue[near_row],view_offset[near_row],view_dir[near_row],near_pixel,near_depth);
     assign sprite=(y[11] || map_y>=1088) ? 0 :
                   (near_row<34 && near_pixel!=0) ? near_pixel : far_pixel;
@@ -326,7 +332,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign render_mask = view_mask[render_row];
     assign render_blue = view_blue[render_row];
     assign render_x = (surface_x >= render_offset) ? surface_x-render_offset : surface_x+((view_kind[render_row]==ROAD) ? 11'd0 : 11'd640)-render_offset;
-    assign object_pixel=incoming ? x[4:0] : render_x[4:0];
+    assign object_pixel=incoming ? x[4:0] : (terrain==RAIL ? train_pixel[4:0] : render_x[4:0]);
     assign player_top = ({1'b0,player_y,5'b0} - 10'd32) + scroll_px;
     wire [8:0] display_train;
     assign display_train=incoming ? 9'd0 : view_train[render_row];

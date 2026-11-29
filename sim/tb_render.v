@@ -13,7 +13,7 @@ module tb_render;
     reg [3:0] lift,lane_style;
     wire [11:0] rgb;
     vga_renderer u_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,1'b1,lift,x,lane_style,1'b0,12'd0,10'd0);
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,1'b1,lift,{2'b0,x},lane_style,1'b0,12'd0,10'd0);
     reg [2:0] art_kind;
     wire [11:0] art;
     scenery_rom u_art(art_kind,6'd16,6'd40,art);

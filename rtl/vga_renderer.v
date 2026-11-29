@@ -16,11 +16,11 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     input [3:0] lane_style; // 윗면, 진행 방향, 왼쪽 끝, 오른쪽 끝
     input land_visible,extended_land;
     input [3:0] lift;
-    input [9:0] world_x;
+    input [11:0] world_x;
     wire tree_face;
     wire [11:0] tree_depth;
     assign tree_face=(sprite!=0);
-    assign tree_depth=(y+sprite_foot)<<2;
+    assign tree_depth=({y,2'b0}+{ {2{sprite_foot[9]}},sprite_foot}*3) & 12'hFFF;
     wire cpu_on;
     wire [9:0] cpu_py;
     assign cpu_py=y-cpu_top;
@@ -57,17 +57,33 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     assign csy=y-cpu_top-21-(csx>>2);
     wire grid_line;
     assign grid_line=(world_x[4:0]==0 || row_pixel==0) && x%3==0;
+    wire [11:0] above_bank,sky_pixel,train_rgb;
+    wire [5:0] skyline_row;
+    assign above_bank=0-world_x;
+    assign skyline_row=above_bank>=189 ? 0 : 63-above_bank/3;
+    valley_sky u_sky(x[7:1],skyline_row,sky_pixel);
+    valley_train u_train({lane_style[1:0],object_pixel},row_pixel,train_rgb);
+    wire [4:0] seam;
+    assign seam=world_x[4:0]+{2'b0,x[4:2]}+{3'b0,x[6:5]};
     font_rom u_font({char_addr,glyph_row},font_word);
     assign font_bit=font_word[~x[3:1]];
     always @(*) begin
         case (terrain)
             0: begin
-                rgb=warning_on ? 12'h574 : 12'h8B6;
+                rgb=(world_x[5]^lane_style[3]) ? 12'h9C6 : 12'h8B6;
                 if (grid_line) rgb=12'h8A6;
                 if (object_pixel==6 && row_pixel==10) rgb=12'hAD7;
             end
-            1: rgb=grid_line ? 12'h455 : 12'h445;
-            2: rgb=grid_line ? 12'h478 : 12'h368;
+            1: begin
+                rgb=grid_line ? 12'h455 : 12'h445;
+                if (row_pixel==2 || row_pixel==30) rgb=12'h888;
+                if (row_pixel==16 && world_x[5:3]==2) rgb=12'hBB9;
+            end
+            2: begin
+                rgb=grid_line ? 12'h59B : 12'h49A;
+                if ((row_pixel==8 && world_x[4:2]==2) ||
+                    (row_pixel==22 && world_x[5:2]==7)) rgb=12'h8CD;
+            end
             3: begin
                 rgb=grid_line ? 12'h565 : 12'h555;
                 if (world_x[3:0]<3) rgb=12'h864;
@@ -80,10 +96,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                     if (world_x>=317 && world_x<323 && row_pixel>=16 && row_pixel<23)
                         rgb=warning_on ? 12'h151 : 12'h2F3;
                 end
-                if (object_on) begin
-                    rgb=12'hEA2;
-                    if (row_pixel>=9 && row_pixel<20) rgb=12'h357;
-                end
+                if (object_on && train_rgb!=0) rgb=train_rgb;
             end
             4: begin
                 rgb=12'h27C;
@@ -103,18 +116,21 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             default: rgb=0;
         endcase
         if (sprite!=0) rgb=sprite;
-        if (!land_visible && extended_land) rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
-        else if (!land_visible) begin
+        if (!land_visible && extended_land && sprite==0 && terrain==0)
+            rgb=(world_x[5]^lane_style[3]) ? 12'h8B6 : 12'h7A5;
+        else if (!land_visible && !extended_land) begin
             rgb=12'hADE;
         end
-        // Distant clouds and a cutaway along the near edge of the playfield.
-        if (y<80-(x>>3) || y>476-(x>>3) || world_x>=640) begin
-            rgb=y<160 ? 12'h9DF : 12'hBEE;
-            if ((x[7:0]>=42 && x[7:0]<=90 && y[6:0]>=8 && y[6:0]<=12) ||
-                (x[7:0]>=55 && x[7:0]<=76 && y[6:0]>=4 && y[6:0]<=9)) rgb=12'hEFF;
-            if (world_x<640 && y>476-(x>>3) && y<508-(x>>3)) begin
-                rgb=y<480-(x>>3) ? 12'h694 : y<489-(x>>3) ? 12'hB85 : 12'h864;
-                if (y>489-(x>>3) && (x[3:1]^y[3:1])==2) rgb=12'hA75;
+        // Both banks are world-space lines parallel to the direction of travel.
+        if (world_x[11]) begin
+            rgb=sky_pixel;
+        end else if (world_x>=640) begin
+            rgb=12'h223;
+            if (world_x<696) begin
+                rgb=world_x<645 ? 12'h573 : world_x<662 ? 12'h975 :
+                    world_x<682 ? 12'h754 : 12'h543;
+                if (world_x>645 && seam<3) rgb=12'h654;
+                if (world_x>650 && seam>17 && seam<21 && x[5:2]==7) rgb=12'hBA9;
             end
         end
         if (land_visible && ((sx<24 && sy<5 && (sx>=3 && sx<21 || sy==2)) ||
