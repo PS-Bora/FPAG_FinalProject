@@ -48,3 +48,9 @@
 - 고정 차량 마스크 순환을 `rtl/traffic_step.v` 기반의 도로별 양방향 차량 생성으로 바꿨다. 차량 출현과 크기의 확률을 따로 조절한다. `rtl/cpu_candidate.v`는 도로 끝에서 새 좌표 폭으로 예측한다.
 - `sim/tb_cpu.v`, `sim/tb_game.v`, `sim/tb_progress.v`, `sim/tb_render.v`의 포트·기대값을 갱신하고 `sim/tb_v9.v`에 순위·생성·스크롤 경계 회귀를 추가했다.
 - XSim 9종 통과. 추가한 `sim/tb_traffic.v`에서 도로 배열 변화 및 차량 출현·대형 비율 증가를 확인했다. Vivado 2020.2 배선 후 WNS +6.043 ns, WHS +0.031 ns, setup·hold 위반 0개로 비트스트림 생성 완료. 검증 자료는 `docs/FPGA_Report/v9/`와 `docs/v9_*.png`이다. 기존 클럭·핀 관련 경고와 실물 보드 확인은 남아 있다.
+
+## 2026-11-29 V10 확대 화면
+
+- rtl/graph_mod.v에서 플레이어 중심으로 타일 축을 (64,16), (0,32) 화면 픽셀로 투영한다. 10열이 화면 폭에 들어가고 전진은 화면 위쪽이다.
+- rtl/game_core.v는 높이에 따라 행을 조회하고 수관 모서리를 깎는다. rtl/vga_renderer.v는 타일 경계, 차창·바퀴, 통나무 단면, 세 잎 사이 물, 기울어진 발 그림자, 하늘과 흙 단면을 그린다.
+- sim/tb_v9.v의 예고 행 검사 좌표를 변경했다. XSim에서 tb_render, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_v9, tb_traffic 실행. docs/v10_game.png는 일반 모드 9행을 지정해 캡처한 VGA 출력이다. V10 합성·타이밍·보드 플레이는 미검증이며 V9 프로젝트의 비트스트림은 이전 화면이다.

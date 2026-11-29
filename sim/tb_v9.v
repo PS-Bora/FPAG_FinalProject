@@ -73,10 +73,11 @@ module tb_v9;
             $display("FAIL mode 5 scores or crown");
         #99;
 
-        // Preview at world (40,-40), then scroll the same planned lane into row 0.
+        // Preview at world (336,-40), then scroll the same planned lane into row 0.
         u_graph.u_game.state=1; u_graph.u_game.started=1;
         u_graph.u_game.preview[0]=2;
-        x=320; y=100;
+        u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;
+        x=320; y=220;
         #1 if (u_graph.terrain!==2 || u_graph.object_on!==0 || u_graph.small_car_on!==0)
             $display("FAIL empty upcoming river");
         @(negedge clk);
@@ -85,14 +86,16 @@ module tb_v9;
         u_graph.u_game.kind[15]=1; u_graph.u_game.offset[15]=30;
         u_graph.u_game.direction[15]=1; u_graph.u_game.mask[15]=3;
         x=639; y=479;
-        #20 x=320; y=100;
+        #20 u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;
+        x=320; y=220;
         #100;
         snapshot=u_graph.u_game.exit_row;
         if (u_graph.u_game.departing_valid!==1 || u_graph.u_game.offset[15]!==0 ||
             u_graph.u_game.mask[15][2:1]!==2'b11) $display("FAIL freeze at tile crossing");
         u_graph.u_game.scroll_px=30;
         x=639; y=479;
-        #20 x=320; y=100;
+        #20 u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;
+        x=320; y=220;
         #100;
         if (u_graph.u_game.kind[0]!==2 || u_graph.u_game.history_count!==1 ||
             u_graph.u_game.history[0]!==snapshot) $display("FAIL scroll preview or frozen lane");

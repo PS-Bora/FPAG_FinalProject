@@ -32,14 +32,17 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     // 다이아몬드 투영의 역변환. 음수는 12비트 범위 검사에서 제외한다.
     wire [11:0] world_x,world_y;
     wire land_visible;
-    assign world_x={2'b0,x}+{1'b0,y,1'b0}-12'd480;
-    assign world_y={1'b0,y,1'b0}+12'd80-{2'b0,x};
+    // Follow the player. Tile axes project to (64,16) and (0,32).
+    assign world_x={2'b0,player_x}+{3'b0,x[9:1]}-12'd160;
+    assign world_y={2'b0,y}+player_top+12'd16+12'd80-12'd340-{4'b0,x[9:2]};
     assign land_visible=(world_x<640 && world_y<480);
     wire [9:0] px,py,cx,cy;
-    assign px=(12'd560+player_x-player_top-16)>>1;
-    assign py=((12'd416+player_x+player_top)>>2)-24;
-    assign cx=(12'd560+cpu_x-cpu_top-16)>>1;
-    assign cy=((12'd416+cpu_x+cpu_top)>>2)-24;
+    assign px=320;
+    assign py=316;
+    wire cpu_in_view;
+    assign cpu_in_view=cpu_visible && cpu_x+11'd160>=player_x && player_x+11'd159>=cpu_x;
+    assign cx=320+((cpu_x-player_x)<<1);
+    assign cy=316+cpu_top-player_top+(cx>>2)-80;
 
     reg [9:0] prev_x,prev_top;
     reg [2:0] hop;
@@ -96,7 +99,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     assign rank_valid_raw=(rank_mode==0) ? rank_valid_0 : (rank_mode==1) ? rank_valid_1 : (rank_mode==2) ? rank_valid_2 : (rank_mode==3) ? rank_valid_3 : rank_valid_4;
     assign rank_valid=(rank_game==0 && rank_valid_raw);
     vga_renderer u_renderer(x,y,state,(state==5 ? rank_mode : difficulty),px,py,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)));
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)));
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

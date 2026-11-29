@@ -302,16 +302,16 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire high_grass;
     wire [9:0] surface_x;
     assign high_y=map_y+8;
-    assign high_grass=(x<632 && high_y<1088 && view_kind[high_y[10:5]]==GRASS);
+    assign high_grass=(x<640 && high_y<1088 && view_kind[high_y[10:5]]==GRASS);
     // 차량과 통나무의 윗면을 4화면픽셀 높이에서 읽는다.
     wire [9:0] raised_x,raised_local,raised_offset;
     wire [5:0] raised_row;
     wire lane_top;
-    assign raised_x=x+10'd8;
+    assign raised_x=x;
     assign raised_row=high_y[10:5];
     assign raised_offset=view_offset[raised_row];
     assign raised_local=(raised_x>=raised_offset) ? raised_x-raised_offset : raised_x+((view_kind[raised_row]==ROAD) ? 11'd0 : 11'd640)-raised_offset;
-    assign lane_top=(x<632 && high_y<1088 && high_y[4:0]>=4 && high_y[4:0]<26 &&
+    assign lane_top=(x<640 && high_y<1088 && high_y[4:0]>=4 && high_y[4:0]<26 &&
         ((view_kind[raised_row]==ROAD && (view_mask[raised_row][raised_local[9:5]] || view_blue[raised_row][raised_local[9:5]])) ||
          (view_kind[raised_row]==RIVER && view_mask[raised_row][raised_local[9:5]])));
     wire [4:0] tile_left,tile_right;
@@ -319,20 +319,22 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign tile_right=(render_x[9:5]==19 && view_kind[render_row]!=ROAD) ? 5'd0 : render_x[9:5]+1'b1;
     assign lane_style={lane_top,view_dir[render_row],small_car_on || !render_mask[tile_left],
                        small_car_on || !render_mask[tile_right]};
-    assign surface_x=(high_grass || lane_top) ? x+8 : x;
+    assign surface_x=x;
     assign render_row=(high_grass || lane_top) ? high_y[10:5] : map_y[10:5];
     // 수관의 윗면(14px)과 측면(8px)을 독립적으로 역투영한다.
     wire [10:0] crown_x,side_x;
     wire [11:0] crown_y,side_y;
     wire crown_on,side_on;
-    assign crown_x=x+11'd28; assign crown_y=map_y+11'd28;
-    assign side_x=x+11'd16; assign side_y=map_y+11'd16;
+    assign crown_x=x; assign crown_y=map_y+11'd28;
+    assign side_x=x; assign side_y=map_y+11'd16;
     assign crown_on=(crown_x<640 && crown_y<1088 && view_kind[crown_y[10:5]]==GRASS &&
         view_mask[crown_y[10:5]][crown_x[9:5]] && crown_x[4:0]>=4 && crown_x[4:0]<28 &&
-        crown_y[4:0]>=4 && crown_y[4:0]<28);
+        crown_y[4:0]>=4 && crown_y[4:0]<28 &&
+        ((crown_x[4:0]>=9 && crown_x[4:0]<=23) || (crown_y[4:0]>=9 && crown_y[4:0]<=23)));
     assign side_on=(side_x<640 && side_y<1088 && view_kind[side_y[10:5]]==GRASS &&
         view_mask[side_y[10:5]][side_x[9:5]] && side_x[4:0]>=4 && side_x[4:0]<28 &&
-        side_y[4:0]>=4 && side_y[4:0]<28);
+        side_y[4:0]>=4 && side_y[4:0]<28 &&
+        ((side_x[4:0]>=9 && side_x[4:0]<=23) || (side_y[4:0]>=9 && side_y[4:0]<=23)));
     assign row_pixel=y[11] ? map_y[4:0] : crown_on ? crown_y[4:0] : side_on ? side_y[4:0] :
                      (high_grass || lane_top) ? high_y[4:0] : map_y[4:0];
     wire incoming;
