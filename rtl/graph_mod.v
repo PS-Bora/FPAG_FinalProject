@@ -32,18 +32,25 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     // 다이아몬드 투영의 역변환. 음수는 12비트 범위 검사에서 제외한다.
     wire [11:0] world_x,world_y;
     wire land_visible;
-    // Follow the player. Tile axes project to (64,16) and (0,32).
-    assign world_x={2'b0,player_x}+{3'b0,x[9:1]}-12'd160;
-    assign world_y={2'b0,y}+player_top+12'd16+12'd80-12'd340-{4'b0,x[9:2]};
+    // Both tile axes have the same length and opposite horizontal slopes.
+    wire [11:0] anchor_x,anchor_y;
+    assign anchor_x=168+(player_x>>1);
+    assign anchor_y=16+(player_top>>1)+192;
+    assign world_x=anchor_x+(x>>1)+y-500;
+    assign world_y=anchor_y+y-(x>>1)-180;
     assign land_visible=(world_x<640 && world_y<480);
     wire [9:0] px,py,cx,cy;
-    assign px=320;
-    assign py=316;
+    wire [11:0] cpu_screen_x,cpu_screen_y;
+    assign px=320+player_x-anchor_x-player_top-16+anchor_y;
+    assign py=(12'd632+player_x+player_top+16-anchor_x-anchor_y)>>1;
+    assign cpu_screen_x=320+cpu_x-anchor_x-cpu_top-16+anchor_y;
+    assign cpu_screen_y=(12'd632+cpu_x+cpu_top+16-anchor_x-anchor_y)>>1;
+    assign cx=cpu_screen_x[9:0];
+    assign cy=cpu_screen_y[9:0];
     wire cpu_in_view;
-    assign cpu_in_view=cpu_visible && cpu_x+11'd160>=player_x && player_x+11'd159>=cpu_x;
-    assign cx=320+((cpu_x-player_x)<<1);
-    assign cy=316+cpu_top-player_top+(cx>>2)-80;
-
+    assign cpu_in_view=cpu_visible && cpu_screen_x<650 && cpu_screen_y<480;
+    wire [11:0] sprite;
+    wire [9:0] sprite_foot;
     reg [9:0] prev_x,prev_top;
     reg [2:0] hop;
     wire [3:0] lift;
@@ -64,7 +71,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     input_ctrl u_input(clk,rst,frame_tick,key,key_pulse,command);
     game_core #(.SCROLL_FRAMES(SCROLL_FRAMES)) u_game(clk,rst,frame_tick,key,command,world_x[9:0],world_y,state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
-        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style);
+        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot);
     reg [2:0] rank_mode;
     always @(posedge clk or posedge rst) begin
         if (rst) rank_mode<=0;
@@ -99,7 +106,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     assign rank_valid_raw=(rank_mode==0) ? rank_valid_0 : (rank_mode==1) ? rank_valid_1 : (rank_mode==2) ? rank_valid_2 : (rank_mode==3) ? rank_valid_3 : rank_valid_4;
     assign rank_valid=(rank_game==0 && rank_valid_raw);
     vga_renderer u_renderer(x,y,state,(state==5 ? rank_mode : difficulty),px,py,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)));
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)),sprite,sprite_foot);
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

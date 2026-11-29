@@ -77,7 +77,7 @@ module tb_v9;
         u_graph.u_game.state=1; u_graph.u_game.started=1;
         u_graph.u_game.preview[0]=2;
         u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;
-        x=320; y=220;
+        x=584; y=192;
         #1 if (u_graph.terrain!==2 || u_graph.object_on!==0 || u_graph.small_car_on!==0)
             $display("FAIL empty upcoming river");
         @(negedge clk);
@@ -87,7 +87,7 @@ module tb_v9;
         u_graph.u_game.direction[15]=1; u_graph.u_game.mask[15]=3;
         x=639; y=479;
         #20 u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;
-        x=320; y=220;
+        x=584; y=192;
         #100;
         snapshot=u_graph.u_game.exit_row;
         if (u_graph.u_game.departing_valid!==1 || u_graph.u_game.offset[15]!==0 ||
@@ -95,7 +95,7 @@ module tb_v9;
         u_graph.u_game.scroll_px=30;
         x=639; y=479;
         #20 u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;
-        x=320; y=220;
+        x=584; y=192;
         #100;
         if (u_graph.u_game.kind[0]!==2 || u_graph.u_game.history_count!==1 ||
             u_graph.u_game.history[0]!==snapshot) $display("FAIL scroll preview or frozen lane");

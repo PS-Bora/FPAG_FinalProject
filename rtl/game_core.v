@@ -1,7 +1,9 @@
 // Crossy Road V5 - Smart Mode. 모든 행의 회로를 직접 전개 (반복문 없음).
 module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,
-    row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style);
+    row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot);
+    output [11:0] sprite;
+    output [9:0] sprite_foot;
     parameter SCROLL_FRAMES = 384; // 자동 스크롤 한 행에 걸리는 프레임
     parameter HOME=3'd0, PLAY=3'd1, PAUSE=3'd2, OVER=3'd3, MENU=3'd4, RANK=3'd5, MODE=3'd6;
     parameter CPU_MOVE_FRAMES=8;
@@ -297,58 +299,34 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign {view_kind[33],view_mask[33],view_blue[33],view_offset[33],view_dir[33],view_train[33]}=(history_count>17) ? history[17] : 87'd0;
     // 화면 위의 32픽셀짜리 예비 행을 포함해서 좌표 변환.
     assign map_y = y + 11'd32 - scroll_px;
-    // 4픽셀 높은 초원의 윗면은 역투영에서 두 축을 8씩 이동한다.
-    wire [11:0] high_y;
-    wire high_grass;
     wire [9:0] surface_x;
-    assign high_y=map_y+8;
-    assign high_grass=(x<640 && high_y<1088 && view_kind[high_y[10:5]]==GRASS);
-    // 차량과 통나무의 윗면을 4화면픽셀 높이에서 읽는다.
-    wire [9:0] raised_x,raised_local,raised_offset;
-    wire [5:0] raised_row;
-    wire lane_top;
-    assign raised_x=x;
-    assign raised_row=high_y[10:5];
-    assign raised_offset=view_offset[raised_row];
-    assign raised_local=(raised_x>=raised_offset) ? raised_x-raised_offset : raised_x+((view_kind[raised_row]==ROAD) ? 11'd0 : 11'd640)-raised_offset;
-    assign lane_top=(x<640 && high_y<1088 && high_y[4:0]>=4 && high_y[4:0]<26 &&
-        ((view_kind[raised_row]==ROAD && (view_mask[raised_row][raised_local[9:5]] || view_blue[raised_row][raised_local[9:5]])) ||
-         (view_kind[raised_row]==RIVER && view_mask[raised_row][raised_local[9:5]])));
-    wire [4:0] tile_left,tile_right;
-    assign tile_left=(render_x[9:5]==0 && view_kind[render_row]!=ROAD) ? 5'd19 : render_x[9:5]-1'b1;
-    assign tile_right=(render_x[9:5]==19 && view_kind[render_row]!=ROAD) ? 5'd0 : render_x[9:5]+1'b1;
-    assign lane_style={lane_top,view_dir[render_row],small_car_on || !render_mask[tile_left],
-                       small_car_on || !render_mask[tile_right]};
+    assign render_row=map_y[10:5];
     assign surface_x=x;
-    assign render_row=(high_grass || lane_top) ? high_y[10:5] : map_y[10:5];
-    // 수관의 윗면(14px)과 측면(8px)을 독립적으로 역투영한다.
-    wire [10:0] crown_x,side_x;
-    wire [11:0] crown_y,side_y;
-    wire crown_on,side_on;
-    assign crown_x=x; assign crown_y=map_y+11'd28;
-    assign side_x=x; assign side_y=map_y+11'd16;
-    assign crown_on=(crown_x<640 && crown_y<1088 && view_kind[crown_y[10:5]]==GRASS &&
-        view_mask[crown_y[10:5]][crown_x[9:5]] && crown_x[4:0]>=4 && crown_x[4:0]<28 &&
-        crown_y[4:0]>=4 && crown_y[4:0]<28 &&
-        ((crown_x[4:0]>=9 && crown_x[4:0]<=23) || (crown_y[4:0]>=9 && crown_y[4:0]<=23)));
-    assign side_on=(side_x<640 && side_y<1088 && view_kind[side_y[10:5]]==GRASS &&
-        view_mask[side_y[10:5]][side_x[9:5]] && side_x[4:0]>=4 && side_x[4:0]<28 &&
-        side_y[4:0]>=4 && side_y[4:0]<28 &&
-        ((side_x[4:0]>=9 && side_x[4:0]<=23) || (side_y[4:0]>=9 && side_y[4:0]<=23)));
-    assign row_pixel=y[11] ? map_y[4:0] : crown_on ? crown_y[4:0] : side_on ? side_y[4:0] :
-                     (high_grass || lane_top) ? high_y[4:0] : map_y[4:0];
+    assign row_pixel=map_y[4:0];
+    assign lane_style={1'b0,view_dir[render_row],2'b00};
+    wire [5:0] near_row;
+    assign near_row=render_row+1'b1;
+    wire [11:0] far_pixel,near_pixel;
+    wire [9:0] far_depth,near_depth;
+    scenery_lane u_far(x,map_y[4:0],1'b0,view_kind[render_row],view_mask[render_row],
+        view_blue[render_row],view_offset[render_row],view_dir[render_row],far_pixel,far_depth);
+    scenery_lane u_near(x,map_y[4:0],1'b1,view_kind[near_row],view_mask[near_row],
+        view_blue[near_row],view_offset[near_row],view_dir[near_row],near_pixel,near_depth);
+    assign sprite=(y[11] || map_y>=1088) ? 0 :
+                  (near_row<34 && near_pixel!=0) ? near_pixel : far_pixel;
+    assign sprite_foot=(near_row<34 && near_pixel!=0) ? near_depth : far_depth;
     wire incoming;
     wire [2:0] preview_kind;
     assign incoming=y[11];
     wire [4:0] preview_index;
     assign preview_index=~map_y[9:5];
     assign preview_kind=map_y[11] ? preview[preview_index] : kind[0];
-    assign terrain=incoming ? ((preview_kind==LEAF) ? RIVER : preview_kind) : crown_on ? 3'd5 : side_on ? ((side_x[4:0]>side_y[4:0]) ? 3'd6 : 3'd7) : view_kind[render_row];
+    assign terrain=incoming ? ((preview_kind==LEAF) ? RIVER : preview_kind) : view_kind[render_row];
     assign render_offset = view_offset[render_row];
     assign render_mask = view_mask[render_row];
     assign render_blue = view_blue[render_row];
     assign render_x = (surface_x >= render_offset) ? surface_x-render_offset : surface_x+((view_kind[render_row]==ROAD) ? 11'd0 : 11'd640)-render_offset;
-    assign object_pixel=incoming ? x[4:0] : crown_on ? crown_x[4:0] : side_on ? side_x[4:0] : render_x[4:0];
+    assign object_pixel=incoming ? x[4:0] : render_x[4:0];
     assign player_top = ({1'b0,player_y,5'b0} - 10'd32) + scroll_px;
     wire [8:0] display_train;
     assign display_train=incoming ? 9'd0 : view_train[render_row];
@@ -362,7 +340,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign frozen_train_pos=(departing[8:0]-11'd180)<<3;
     assign next_train_pos = (next_train_count-11'd180)<<3;
     // 빨간 신호는 경고 1초 + 기차 통과 동안 켜짐.
-    assign warning_on = (terrain==GRASS && !high_grass) || (terrain==RAIL && display_train>=120 && display_train<276);
+    assign warning_on = (terrain==RAIL && display_train>=120 && display_train<276);
     assign object_on = !incoming && ((terrain==RAIL) ?
         (train_active && x+11'd128>=train_pos && x+11'd128<train_pos+11'd128) :
         render_mask[render_x[9:5]]);

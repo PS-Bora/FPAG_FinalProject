@@ -54,3 +54,9 @@
 - rtl/graph_mod.v에서 플레이어 중심으로 타일 축을 (64,16), (0,32) 화면 픽셀로 투영한다. 10열이 화면 폭에 들어가고 전진은 화면 위쪽이다.
 - rtl/game_core.v는 높이에 따라 행을 조회하고 수관 모서리를 깎는다. rtl/vga_renderer.v는 타일 경계, 차창·바퀴, 통나무 단면, 세 잎 사이 물, 기울어진 발 그림자, 하늘과 흙 단면을 그린다.
 - sim/tb_v9.v의 예고 행 검사 좌표를 변경했다. XSim에서 tb_render, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_v9, tb_traffic 실행. docs/v10_game.png는 일반 모드 9행을 지정해 캡처한 VGA 출력이다. V10 합성·타이밍·보드 플레이는 미검증이며 V9 프로젝트의 비트스트림은 이전 화면이다.
+
+## 2026-11-29 V11 마름모 화면과 원화 스프라이트
+
+rtl/graph_mod.v에서 한 칸의 두 화면 축을 (32,16), (-32,16)으로 맞췄다. rtl/vga_renderer.v는 행·열 경계에서 가로 3픽셀마다 점 하나를 찍는다. rtl/scenery_rom.v는 제공된 원화에서 추출한 버스·승용차·통나무·나무의 RGB444 색을 저장한다. rtl/scenery_lane.v와 rtl/game_core.v는 현재 행 및 앞을 가리는 이웃 행을 함께 읽어 바닥과 다른 높이로 물체를 표시한다.
+
+Vivado Design Sources에는 루트 rtl의 scenery_lane.v, scenery_rom.v도 필요하다. XSim에서 tb_render, tb_v9, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_traffic 실행 및 실패 메시지 부재를 확인했다. sim/tb_render.v에서 원화 네 종류의 표본 픽셀을 검사했다. docs/v11_game.png는 9행 일반 모드에서 캡처한 640×480 RGB444 출력이다. 합성 자원, 배선 타이밍, 실물 보드는 미확인이다.

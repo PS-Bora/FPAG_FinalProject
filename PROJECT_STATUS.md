@@ -1,3 +1,11 @@
+# 현재 상태 — V11
+
+## 2026-11-29 V11 마름모 화면과 원화 스프라이트
+
+rtl/graph_mod.v에서 한 칸의 두 화면 축을 (32,16), (-32,16)으로 맞췄다. rtl/vga_renderer.v는 행·열 경계에서 가로 3픽셀마다 점 하나를 찍는다. rtl/scenery_rom.v는 제공된 원화에서 추출한 버스·승용차·통나무·나무의 RGB444 색을 저장한다. rtl/scenery_lane.v와 rtl/game_core.v는 현재 행 및 앞을 가리는 이웃 행을 함께 읽어 바닥과 다른 높이로 물체를 표시한다.
+
+Vivado Design Sources에는 루트 rtl의 scenery_lane.v, scenery_rom.v도 필요하다. XSim에서 tb_render, tb_v9, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_traffic 실행 및 실패 메시지 부재를 확인했다. sim/tb_render.v에서 원화 네 종류의 표본 픽셀을 검사했다. docs/v11_game.png는 9행 일반 모드에서 캡처한 640×480 RGB444 출력이다. 합성 자원, 배선 타이밍, 실물 보드는 미확인이다.
+
 # 현재 상태 — V10 확대 화면
 
 ## 2026-11-29 V10 확대 화면
