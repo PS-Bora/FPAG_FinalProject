@@ -24,8 +24,8 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                 case (row)
                     2: line_text="              CROSSY ROAD               ";
                     3: line_text="       MOVE TO START GENERAL MODE       ";
-                    4: line_text="                   8                    ";
-                    5: line_text="                 0 F E                  ";
+                    4: line_text="                8       ^               ";
+                    5: line_text="               0FE  =  <v>              ";
                     6: line_text="                A: MENU                 ";
                     default: line_text=0;
                 endcase
@@ -48,8 +48,8 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                     2: line_text="       CROSSY ROAD - SELECT MODE        ";
                     4: line_text="               1: GENERAL               ";
                     6: line_text="           2: EASY - CPU TAG            ";
-                    8: line_text="          3: NORMAL - CPU TAG           ";
-                    9: line_text="           4: HARD - CPU TAG            ";
+                    7: line_text="          3: NORMAL - CPU TAG           ";
+                    8: line_text="           4: HARD - CPU TAG            ";
                     10: line_text="             5: SMART MODE              ";
                     12: line_text="           A: HOME   B: BACK            ";
                     default: line_text=0;
@@ -114,8 +114,18 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                             default: line_text=0;
                         endcase
                     end
-                    3: if (rank_game==0) line_text="       GENERAL AND CPU TAG SCORES       ";
-                       else line_text="           NOT AVAILABLE YET            ";
+                    3: if (rank_game!=0) line_text="           NOT AVAILABLE YET            ";
+                       else begin
+                           case (difficulty)
+                               0: line_text="               1 GENERAL                ";
+                               1: line_text="                 2 EASY                 ";
+                               3: line_text="                3 NORMAL                ";
+                               4: line_text="                 4 HARD                 ";
+                               2: line_text="                5 SMART                 ";
+                               default: line_text=0;
+                           endcase
+                       end
+                    10: if (rank_game==0) line_text="         1-5: SELECT MODE               ";
                     4: line_text="           RANK        SCORE            ";
                     5,6,7,8,9: if (rank_game==0) line_text="            00          ----            ";
                     11: line_text="   8: UP  F: DOWN  0: LEFT  E: RIGHT    ";
@@ -208,5 +218,16 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
             endcase
         end
         text_on=panel_on;
+        // Include spaces within the line, but keep empty rows transparent.
+        panel_on=text_on && line_text!=0 && y[4:0]>=2 && y[4:0]<=29;
+        case (state)
+            0: panel_on=panel_on && col>=7 && col<33;
+            1: panel_on=panel_on && (row!=2 || (col>=6 && col<34));
+            2,3: panel_on=panel_on && (row==1 ? col<24 :
+                row==6 || row==7 ? col>=10 && col<29 : col>=8 && col<32);
+            4,6: panel_on=panel_on && col>=6 && col<34;
+            5: panel_on=panel_on && (row>=4 && row<=9 ? col>=9 && col<29 : col>=2 && col<38);
+            default: panel_on=0;
+        endcase
     end
 endmodule

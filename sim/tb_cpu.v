@@ -10,7 +10,7 @@ module tb_cpu;
     wire [3:0] player_y,dig3,dig2,dig1,dig0,rank_scroll;
     wire object_on,small_car_on,warning_on,started,record_score,cpu_visible,caught;
     wire [4:0] row_pixel,object_pixel;
-    game_core u_game(clk,rst,frame_tick,key,command,x,y,state,difficulty,
+    game_core u_game(clk,rst,frame_tick,key,command,x,{2'b0,y},state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
         started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,);
     always #20 clk=~clk;

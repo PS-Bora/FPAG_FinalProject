@@ -1,0 +1,630 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.2 (win64) Build 3064766 Wed Nov 18 09:12:45 MST 2020
+| Date         : Sun Nov 29 15:34:36 2026
+| Host         : JG-BAE running 64-bit major release  (build 9200)
+| Command      : report_timing -max_paths 5 -file timing_paths.rpt
+| Design       : top
+| Device       : 7z020-clg400
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             6.043ns  (required time - arrival time)
+  Source:                 u_graph/u_game/difficulty_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/frame_crash_reg/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            39.724ns  (clk_out1_clk_wiz_0_1 rise@39.724ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        33.507ns  (logic 7.182ns (21.434%)  route 26.325ns (78.566%))
+  Logic Levels:           33  (CARRY4=4 LUT3=3 LUT4=3 LUT5=5 LUT6=16 MUXF7=2)
+  Clock Path Skew:        -0.107ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.581ns = ( 38.143 - 39.724 )
+    Source Clock Delay      (SCD):    -0.906ns
+    Clock Pessimism Removal (CPR):    0.567ns
+  Clock Uncertainty:      0.144ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.278ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.475     1.475 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.285     2.760    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.759    -4.999 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.206    -2.793    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101    -2.692 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.786    -0.906    u_graph/u_game/clk_out1
+    SLICE_X92Y21         FDCE                                         r  u_graph/u_game/difficulty_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X92Y21         FDCE (Prop_fdce_C_Q)         0.518    -0.388 f  u_graph/u_game/difficulty_reg[2]/Q
+                         net (fo=190, routed)         1.661     1.273    u_graph/u_game/difficulty[2]
+    SLICE_X92Y39         LUT3 (Prop_lut3_I2_O)        0.150     1.423 r  u_graph/u_game/prefer_left_q_i_8/O
+                         net (fo=15, routed)          0.461     1.884    u_graph/u_game/prefer_left_q_i_8_n_0
+    SLICE_X92Y36         LUT6 (Prop_lut6_I2_O)        0.328     2.212 r  u_graph/u_game/easy_target_y[2]_i_5/O
+                         net (fo=1, routed)           0.415     2.627    u_graph/u_game/easy_target_y[2]_i_5_n_0
+    SLICE_X91Y36         LUT6 (Prop_lut6_I1_O)        0.124     2.751 r  u_graph/u_game/easy_target_y[2]_i_2/O
+                         net (fo=30, routed)          1.839     4.589    u_graph/u_game/move_y1
+    SLICE_X53Y37         LUT4 (Prop_lut4_I1_O)        0.150     4.739 r  u_graph/u_game/easy_target_y[3]_i_54/O
+                         net (fo=140, routed)         1.360     6.099    u_graph/u_game/easy_target_y[3]_i_54_n_0
+    SLICE_X69Y33         LUT6 (Prop_lut6_I2_O)        0.326     6.425 f  u_graph/u_game/easy_target_y[3]_i_26/O
+                         net (fo=1, routed)           0.670     7.096    u_graph/u_game/easy_target_y[3]_i_26_n_0
+    SLICE_X69Y33         LUT6 (Prop_lut6_I0_O)        0.124     7.220 f  u_graph/u_game/easy_target_y[3]_i_7/O
+                         net (fo=2, routed)           0.592     7.812    u_graph/u_game/kind[0]
+    SLICE_X68Y37         LUT6 (Prop_lut6_I3_O)        0.124     7.936 r  u_graph/u_game/player_x[3]_i_3/O
+                         net (fo=58, routed)          0.715     8.651    u_graph/u_game/move_x1
+    SLICE_X83Y39         LUT6 (Prop_lut6_I5_O)        0.124     8.775 r  u_graph/u_game/easy_target_y[3]_i_91/O
+                         net (fo=8, routed)           1.698    10.473    u_graph/u_game/easy_target_y[3]_i_91_n_0
+    SLICE_X34Y40         LUT6 (Prop_lut6_I4_O)        0.124    10.597 r  u_graph/u_game/easy_target_y[3]_i_50/O
+                         net (fo=1, routed)           0.000    10.597    u_graph/u_game/easy_target_y[3]_i_50_n_0
+    SLICE_X34Y40         MUXF7 (Prop_muxf7_I0_O)      0.241    10.838 r  u_graph/u_game/easy_target_y_reg[3]_i_18/O
+                         net (fo=1, routed)           1.283    12.121    u_graph/u_game/easy_target_y_reg[3]_i_18_n_0
+    SLICE_X53Y40         LUT6 (Prop_lut6_I3_O)        0.298    12.419 r  u_graph/u_game/easy_target_y[3]_i_5/O
+                         net (fo=1, routed)           0.922    13.341    u_graph/u_game/move_y336_in
+    SLICE_X68Y37         LUT5 (Prop_lut5_I1_O)        0.124    13.465 r  u_graph/u_game/easy_target_y[3]_i_3/O
+                         net (fo=120, routed)         1.272    14.737    u_graph/u_game/move_y1162_out
+    SLICE_X90Y38         LUT5 (Prop_lut5_I4_O)        0.117    14.854 r  u_graph/u_game/player_y[2]_i_2/O
+                         net (fo=91, routed)          1.157    16.012    u_graph/u_game/move_y[1]
+    SLICE_X79Y36         LUT6 (Prop_lut6_I2_O)        0.331    16.343 r  u_graph/u_game/easy_target_x[1]_i_38/O
+                         net (fo=1, routed)           0.151    16.494    u_graph/u_game/easy_target_x[1]_i_38_n_0
+    SLICE_X79Y36         LUT6 (Prop_lut6_I3_O)        0.124    16.618 r  u_graph/u_game/easy_target_x[1]_i_27/O
+                         net (fo=1, routed)           0.453    17.071    u_graph/u_game/easy_target_x[1]_i_27_n_0
+    SLICE_X82Y36         LUT6 (Prop_lut6_I0_O)        0.124    17.195 r  u_graph/u_game/easy_target_x[1]_i_14/O
+                         net (fo=5, routed)           1.128    18.323    u_graph/u_game/easy_target_x[1]_i_14_n_0
+    SLICE_X82Y48         LUT4 (Prop_lut4_I3_O)        0.124    18.447 r  u_graph/u_game/easy_target_x[4]_i_52/O
+                         net (fo=1, routed)           0.000    18.447    u_graph/u_game/easy_target_x[4]_i_52_n_0
+    SLICE_X82Y48         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    18.980 r  u_graph/u_game/easy_target_x_reg[4]_i_28/CO[3]
+                         net (fo=1, routed)           0.000    18.980    u_graph/u_game/easy_target_x_reg[4]_i_28_n_0
+    SLICE_X82Y49         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239    19.219 f  u_graph/u_game/easy_target_x_reg[4]_i_16/O[2]
+                         net (fo=1, routed)           0.578    19.796    u_graph/u_game/easy_target_x_reg[4]_i_16_n_5
+    SLICE_X83Y49         LUT3 (Prop_lut3_I0_O)        0.301    20.097 r  u_graph/u_game/easy_target_x[4]_i_14/O
+                         net (fo=2, routed)           0.698    20.796    u_graph/u_game/easy_target_x[4]_i_14_n_0
+    SLICE_X83Y50         LUT6 (Prop_lut6_I1_O)        0.124    20.920 r  u_graph/u_game/easy_target_x[4]_i_4/O
+                         net (fo=11, routed)          0.646    21.565    u_graph/u_game/easy_target_x[4]_i_4_n_0
+    SLICE_X84Y47         LUT6 (Prop_lut6_I4_O)        0.124    21.689 r  u_graph/u_game/player_x[3]_i_2/O
+                         net (fo=29, routed)          1.576    23.265    u_graph/u_game/in9[3]
+    SLICE_X64Y49         LUT5 (Prop_lut5_I1_O)        0.124    23.389 f  u_graph/u_game/frame_crash_i_155/O
+                         net (fo=3, routed)           0.856    24.245    u_graph/u_game/frame_crash_i_155_n_0
+    SLICE_X64Y46         LUT4 (Prop_lut4_I0_O)        0.153    24.398 r  u_graph/u_game/frame_crash_i_423/O
+                         net (fo=1, routed)           0.000    24.398    u_graph/u_game/frame_crash_i_423_n_0
+    SLICE_X64Y46         CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.353    24.751 r  u_graph/u_game/frame_crash_reg_i_254/CO[3]
+                         net (fo=1, routed)           0.000    24.751    u_graph/u_game/frame_crash_reg_i_254_n_0
+    SLICE_X64Y47         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.271    25.022 r  u_graph/u_game/frame_crash_reg_i_130/CO[0]
+                         net (fo=5, routed)           0.500    25.522    u_graph/u_game/check_l1
+    SLICE_X64Y48         LUT3 (Prop_lut3_I1_O)        0.373    25.895 r  u_graph/u_game/frame_crash_i_235/O
+                         net (fo=16, routed)          1.492    27.387    u_graph/u_game/check_l[6]
+    SLICE_X33Y47         LUT6 (Prop_lut6_I2_O)        0.124    27.511 f  u_graph/u_game/frame_crash_i_135/O
+                         net (fo=1, routed)           0.000    27.511    u_graph/u_game/frame_crash_i_135_n_0
+    SLICE_X33Y47         MUXF7 (Prop_muxf7_I1_O)      0.217    27.728 f  u_graph/u_game/frame_crash_reg_i_64/O
+                         net (fo=1, routed)           1.155    28.883    u_graph/u_game/frame_crash_reg_i_64_n_0
+    SLICE_X45Y47         LUT6 (Prop_lut6_I5_O)        0.299    29.182 f  u_graph/u_game/frame_crash_i_29/O
+                         net (fo=2, routed)           1.322    30.504    u_graph/u_game/crash445_in
+    SLICE_X71Y49         LUT5 (Prop_lut5_I0_O)        0.124    30.628 r  u_graph/u_game/frame_crash_i_12/O
+                         net (fo=1, routed)           0.931    31.559    u_graph/u_game/frame_crash_i_12_n_0
+    SLICE_X92Y49         LUT5 (Prop_lut5_I0_O)        0.124    31.683 r  u_graph/u_game/frame_crash_i_4/O
+                         net (fo=1, routed)           0.794    32.477    u_graph/u_game/frame_crash_i_4_n_0
+    SLICE_X86Y49         LUT6 (Prop_lut6_I5_O)        0.124    32.601 r  u_graph/u_game/frame_crash_i_1/O
+                         net (fo=1, routed)           0.000    32.601    u_graph/u_game/crash
+    SLICE_X86Y49         FDCE                                         r  u_graph/u_game/frame_crash_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                     39.724    39.724 r
+    K17                                               0.000    39.724 r  clk_board (IN)
+                         net (fo=0)                   0.000    39.724    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.404    41.128 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.162    42.290    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.814    34.475 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.012    36.488    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    36.579 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.564    38.143    u_graph/u_game/clk_out1
+    SLICE_X86Y49         FDCE                                         r  u_graph/u_game/frame_crash_reg/C
+                         clock pessimism              0.567    38.710
+                         clock uncertainty           -0.144    38.567
+    SLICE_X86Y49         FDCE (Setup_fdce_C_D)        0.077    38.644    u_graph/u_game/frame_crash_reg
+  -------------------------------------------------------------------
+                         required time                         38.644
+                         arrival time                         -32.601
+  -------------------------------------------------------------------
+                         slack                                  6.043
+
+Slack (MET) :             11.721ns  (required time - arrival time)
+  Source:                 u_graph/u_game/difficulty_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/adjust_left_cost_q_reg[0]/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            39.724ns  (clk_out1_clk_wiz_0_1 rise@39.724ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        27.634ns  (logic 7.191ns (26.022%)  route 20.443ns (73.978%))
+  Logic Levels:           28  (CARRY4=6 LUT3=4 LUT4=6 LUT5=1 LUT6=8 MUXF7=2 MUXF8=1)
+  Clock Path Skew:        -0.254ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.613ns = ( 38.110 - 39.724 )
+    Source Clock Delay      (SCD):    -0.906ns
+    Clock Pessimism Removal (CPR):    0.453ns
+  Clock Uncertainty:      0.144ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.278ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.475     1.475 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.285     2.760    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.759    -4.999 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.206    -2.793    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101    -2.692 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.786    -0.906    u_graph/u_game/clk_out1
+    SLICE_X92Y21         FDCE                                         r  u_graph/u_game/difficulty_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X92Y21         FDCE (Prop_fdce_C_Q)         0.518    -0.388 r  u_graph/u_game/difficulty_reg[1]/Q
+                         net (fo=187, routed)         2.953     2.565    u_graph/u_game/difficulty[1]
+    SLICE_X78Y47         LUT5 (Prop_lut5_I1_O)        0.150     2.715 r  u_graph/u_game/cost_wait_q[3]_i_8/O
+                         net (fo=146, routed)         1.347     4.062    u_graph/u_game/cost_wait_q[3]_i_8_n_0
+    SLICE_X75Y35         LUT6 (Prop_lut6_I4_O)        0.326     4.388 r  u_graph/u_game/out_wait_x_q[0]_i_11/O
+                         net (fo=1, routed)           0.000     4.388    u_graph/u_game/out_wait_x_q[0]_i_11_n_0
+    SLICE_X75Y35         MUXF7 (Prop_muxf7_I1_O)      0.217     4.605 r  u_graph/u_game/out_wait_x_q_reg[0]_i_6/O
+                         net (fo=1, routed)           0.000     4.605    u_graph/u_game/out_wait_x_q_reg[0]_i_6_n_0
+    SLICE_X75Y35         MUXF8 (Prop_muxf8_I1_O)      0.094     4.699 r  u_graph/u_game/out_wait_x_q_reg[0]_i_2/O
+                         net (fo=46, routed)          2.357     7.055    u_graph/u_game/out_wait_x_q_reg[0]_i_2_n_0
+    SLICE_X87Y61         LUT4 (Prop_lut4_I0_O)        0.316     7.371 r  u_graph/u_game/out_left_x_q[0]_i_10/O
+                         net (fo=1, routed)           0.000     7.371    u_graph/u_game/out_left_x_q[0]_i_10_n_0
+    SLICE_X87Y61         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     7.921 r  u_graph/u_game/out_left_x_q_reg[0]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     7.921    u_graph/u_game/out_left_x_q_reg[0]_i_3_n_0
+    SLICE_X87Y62         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.035 r  u_graph/u_game/out_left_x_q_reg[9]_i_20/CO[3]
+                         net (fo=1, routed)           0.000     8.035    u_graph/u_game/out_left_x_q_reg[9]_i_20_n_0
+    SLICE_X87Y63         CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.157     8.192 r  u_graph/u_game/out_left_x_q_reg[9]_i_7/CO[1]
+                         net (fo=11, routed)          0.758     8.951    u_graph/u_game/out_left_x_q_reg[9]_i_7_n_2
+    SLICE_X87Y59         LUT3 (Prop_lut3_I1_O)        0.329     9.280 f  u_graph/u_game/out_left_x_q[1]_i_3/O
+                         net (fo=2, routed)           0.587     9.867    u_graph/u_game/out_left_x_q[1]_i_3_n_0
+    SLICE_X82Y60         LUT6 (Prop_lut6_I0_O)        0.124     9.991 f  u_graph/u_game/out_left_x_q[1]_i_2/O
+                         net (fo=38, routed)          1.534    11.526    u_graph/u_game/adjust_left_cost_q[11]_i_653_n_0
+    SLICE_X67Y64         LUT6 (Prop_lut6_I2_O)        0.124    11.650 r  u_graph/u_game/safe_left_q_i_16/O
+                         net (fo=13, routed)          0.982    12.632    u_graph/u_game/safe_left_q_i_16_n_0
+    SLICE_X65Y65         LUT4 (Prop_lut4_I0_O)        0.152    12.784 f  u_graph/u_game/safe_left_q_i_48/O
+                         net (fo=6, routed)           0.960    13.743    u_graph/u_game/safe_left_q_i_48_n_0
+    SLICE_X64Y69         LUT4 (Prop_lut4_I1_O)        0.352    14.095 r  u_graph/u_game/safe_left_q_i_83/O
+                         net (fo=1, routed)           0.000    14.095    u_graph/u_game/safe_left_q_i_83_n_0
+    SLICE_X64Y69         CARRY4 (Prop_carry4_DI[0]_CO[0])
+                                                      0.356    14.451 r  u_graph/u_game/safe_left_q_reg_i_34/CO[0]
+                         net (fo=21, routed)          0.894    15.345    u_graph/u_game/safe_left_q_i_84_0[0]
+    SLICE_X58Y72         LUT3 (Prop_lut3_I1_O)        0.399    15.744 r  u_graph/u_game/safe_left_q_i_78/O
+                         net (fo=20, routed)          0.840    16.584    u_graph/u_game/safe_left_q_i_78_n_0
+    SLICE_X58Y69         LUT6 (Prop_lut6_I3_O)        0.328    16.912 r  u_graph/u_game/adjust_left_cost_q[11]_i_530/O
+                         net (fo=1, routed)           0.000    16.912    u_graph/u_game/adjust_left_cost_q[11]_i_530_n_0
+    SLICE_X58Y69         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    17.288 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_296/CO[3]
+                         net (fo=1, routed)           0.000    17.288    u_graph/u_game/adjust_left_cost_q_reg[11]_i_296_n_0
+    SLICE_X58Y70         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.219    17.507 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_133/O[0]
+                         net (fo=19, routed)          1.231    18.738    u_graph/u_game/u_cpu_left/p_0_in[1]
+    SLICE_X57Y78         LUT3 (Prop_lut3_I1_O)        0.325    19.063 r  u_graph/u_game/adjust_left_cost_q[11]_i_291/O
+                         net (fo=4, routed)           0.686    19.749    u_graph/u_game/adjust_left_cost_q[11]_i_291_n_0
+    SLICE_X59Y79         MUXF7 (Prop_muxf7_S_O)       0.499    20.248 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_304/O
+                         net (fo=1, routed)           0.474    20.722    u_graph/u_game/adjust_left_cost_q_reg[11]_i_304_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I4_O)        0.298    21.020 r  u_graph/u_game/adjust_left_cost_q[11]_i_135/O
+                         net (fo=1, routed)           0.466    21.486    u_graph/u_game/adjust_left_cost_q[11]_i_135_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I5_O)        0.124    21.610 r  u_graph/u_game/adjust_left_cost_q[11]_i_57/O
+                         net (fo=1, routed)           0.813    22.423    u_graph/u_game/adjust_left_cost_q[11]_i_57_n_0
+    SLICE_X67Y77         LUT6 (Prop_lut6_I1_O)        0.124    22.547 r  u_graph/u_game/adjust_left_cost_q[11]_i_23/O
+                         net (fo=8, routed)           1.024    23.571    u_graph/u_game/adjust_left_cost_q[11]_i_23_n_0
+    SLICE_X84Y77         LUT3 (Prop_lut3_I1_O)        0.124    23.695 f  u_graph/u_game/adjust_left_cost_q[5]_i_8/O
+                         net (fo=1, routed)           0.340    24.035    u_graph/u_game/adjust_left_cost_q[5]_i_8_n_0
+    SLICE_X85Y77         LUT6 (Prop_lut6_I5_O)        0.124    24.159 r  u_graph/u_game/adjust_left_cost_q[5]_i_3/O
+                         net (fo=4, routed)           0.963    25.122    u_graph/u_game/cost_left[5]
+    SLICE_X84Y79         LUT4 (Prop_lut4_I1_O)        0.124    25.246 r  u_graph/u_game/adjust_left_cost_q[11]_i_15/O
+                         net (fo=1, routed)           0.433    25.680    u_graph/u_game/adjust_left_cost_q[11]_i_15_n_0
+    SLICE_X84Y79         LUT4 (Prop_lut4_I0_O)        0.124    25.804 r  u_graph/u_game/adjust_left_cost_q[11]_i_4/O
+                         net (fo=12, routed)          0.800    26.604    u_graph/u_game/adjust_left_cost2
+    SLICE_X87Y77         LUT4 (Prop_lut4_I2_O)        0.124    26.728 r  u_graph/u_game/adjust_left_cost_q[0]_i_1/O
+                         net (fo=1, routed)           0.000    26.728    u_graph/u_game/adjust_left_cost[0]
+    SLICE_X87Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                     39.724    39.724 r
+    K17                                               0.000    39.724 r  clk_board (IN)
+                         net (fo=0)                   0.000    39.724    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.404    41.128 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.162    42.290    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.814    34.475 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.012    36.488    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    36.579 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.532    38.110    u_graph/u_game/clk_out1
+    SLICE_X87Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[0]/C
+                         clock pessimism              0.453    38.563
+                         clock uncertainty           -0.144    38.419
+    SLICE_X87Y77         FDCE (Setup_fdce_C_D)        0.029    38.448    u_graph/u_game/adjust_left_cost_q_reg[0]
+  -------------------------------------------------------------------
+                         required time                         38.448
+                         arrival time                         -26.728
+  -------------------------------------------------------------------
+                         slack                                 11.721
+
+Slack (MET) :             11.748ns  (required time - arrival time)
+  Source:                 u_graph/u_game/difficulty_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/adjust_left_cost_q_reg[3]/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            39.724ns  (clk_out1_clk_wiz_0_1 rise@39.724ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        27.659ns  (logic 7.191ns (25.999%)  route 20.468ns (74.001%))
+  Logic Levels:           28  (CARRY4=6 LUT3=4 LUT4=5 LUT5=2 LUT6=8 MUXF7=2 MUXF8=1)
+  Clock Path Skew:        -0.254ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.613ns = ( 38.110 - 39.724 )
+    Source Clock Delay      (SCD):    -0.906ns
+    Clock Pessimism Removal (CPR):    0.453ns
+  Clock Uncertainty:      0.144ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.278ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.475     1.475 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.285     2.760    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.759    -4.999 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.206    -2.793    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101    -2.692 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.786    -0.906    u_graph/u_game/clk_out1
+    SLICE_X92Y21         FDCE                                         r  u_graph/u_game/difficulty_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X92Y21         FDCE (Prop_fdce_C_Q)         0.518    -0.388 r  u_graph/u_game/difficulty_reg[1]/Q
+                         net (fo=187, routed)         2.953     2.565    u_graph/u_game/difficulty[1]
+    SLICE_X78Y47         LUT5 (Prop_lut5_I1_O)        0.150     2.715 r  u_graph/u_game/cost_wait_q[3]_i_8/O
+                         net (fo=146, routed)         1.347     4.062    u_graph/u_game/cost_wait_q[3]_i_8_n_0
+    SLICE_X75Y35         LUT6 (Prop_lut6_I4_O)        0.326     4.388 r  u_graph/u_game/out_wait_x_q[0]_i_11/O
+                         net (fo=1, routed)           0.000     4.388    u_graph/u_game/out_wait_x_q[0]_i_11_n_0
+    SLICE_X75Y35         MUXF7 (Prop_muxf7_I1_O)      0.217     4.605 r  u_graph/u_game/out_wait_x_q_reg[0]_i_6/O
+                         net (fo=1, routed)           0.000     4.605    u_graph/u_game/out_wait_x_q_reg[0]_i_6_n_0
+    SLICE_X75Y35         MUXF8 (Prop_muxf8_I1_O)      0.094     4.699 r  u_graph/u_game/out_wait_x_q_reg[0]_i_2/O
+                         net (fo=46, routed)          2.357     7.055    u_graph/u_game/out_wait_x_q_reg[0]_i_2_n_0
+    SLICE_X87Y61         LUT4 (Prop_lut4_I0_O)        0.316     7.371 r  u_graph/u_game/out_left_x_q[0]_i_10/O
+                         net (fo=1, routed)           0.000     7.371    u_graph/u_game/out_left_x_q[0]_i_10_n_0
+    SLICE_X87Y61         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     7.921 r  u_graph/u_game/out_left_x_q_reg[0]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     7.921    u_graph/u_game/out_left_x_q_reg[0]_i_3_n_0
+    SLICE_X87Y62         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.035 r  u_graph/u_game/out_left_x_q_reg[9]_i_20/CO[3]
+                         net (fo=1, routed)           0.000     8.035    u_graph/u_game/out_left_x_q_reg[9]_i_20_n_0
+    SLICE_X87Y63         CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.157     8.192 r  u_graph/u_game/out_left_x_q_reg[9]_i_7/CO[1]
+                         net (fo=11, routed)          0.758     8.951    u_graph/u_game/out_left_x_q_reg[9]_i_7_n_2
+    SLICE_X87Y59         LUT3 (Prop_lut3_I1_O)        0.329     9.280 f  u_graph/u_game/out_left_x_q[1]_i_3/O
+                         net (fo=2, routed)           0.587     9.867    u_graph/u_game/out_left_x_q[1]_i_3_n_0
+    SLICE_X82Y60         LUT6 (Prop_lut6_I0_O)        0.124     9.991 f  u_graph/u_game/out_left_x_q[1]_i_2/O
+                         net (fo=38, routed)          1.534    11.526    u_graph/u_game/adjust_left_cost_q[11]_i_653_n_0
+    SLICE_X67Y64         LUT6 (Prop_lut6_I2_O)        0.124    11.650 r  u_graph/u_game/safe_left_q_i_16/O
+                         net (fo=13, routed)          0.982    12.632    u_graph/u_game/safe_left_q_i_16_n_0
+    SLICE_X65Y65         LUT4 (Prop_lut4_I0_O)        0.152    12.784 f  u_graph/u_game/safe_left_q_i_48/O
+                         net (fo=6, routed)           0.960    13.743    u_graph/u_game/safe_left_q_i_48_n_0
+    SLICE_X64Y69         LUT4 (Prop_lut4_I1_O)        0.352    14.095 r  u_graph/u_game/safe_left_q_i_83/O
+                         net (fo=1, routed)           0.000    14.095    u_graph/u_game/safe_left_q_i_83_n_0
+    SLICE_X64Y69         CARRY4 (Prop_carry4_DI[0]_CO[0])
+                                                      0.356    14.451 r  u_graph/u_game/safe_left_q_reg_i_34/CO[0]
+                         net (fo=21, routed)          0.894    15.345    u_graph/u_game/safe_left_q_i_84_0[0]
+    SLICE_X58Y72         LUT3 (Prop_lut3_I1_O)        0.399    15.744 r  u_graph/u_game/safe_left_q_i_78/O
+                         net (fo=20, routed)          0.840    16.584    u_graph/u_game/safe_left_q_i_78_n_0
+    SLICE_X58Y69         LUT6 (Prop_lut6_I3_O)        0.328    16.912 r  u_graph/u_game/adjust_left_cost_q[11]_i_530/O
+                         net (fo=1, routed)           0.000    16.912    u_graph/u_game/adjust_left_cost_q[11]_i_530_n_0
+    SLICE_X58Y69         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    17.288 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_296/CO[3]
+                         net (fo=1, routed)           0.000    17.288    u_graph/u_game/adjust_left_cost_q_reg[11]_i_296_n_0
+    SLICE_X58Y70         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.219    17.507 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_133/O[0]
+                         net (fo=19, routed)          1.231    18.738    u_graph/u_game/u_cpu_left/p_0_in[1]
+    SLICE_X57Y78         LUT3 (Prop_lut3_I1_O)        0.325    19.063 r  u_graph/u_game/adjust_left_cost_q[11]_i_291/O
+                         net (fo=4, routed)           0.686    19.749    u_graph/u_game/adjust_left_cost_q[11]_i_291_n_0
+    SLICE_X59Y79         MUXF7 (Prop_muxf7_S_O)       0.499    20.248 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_304/O
+                         net (fo=1, routed)           0.474    20.722    u_graph/u_game/adjust_left_cost_q_reg[11]_i_304_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I4_O)        0.298    21.020 r  u_graph/u_game/adjust_left_cost_q[11]_i_135/O
+                         net (fo=1, routed)           0.466    21.486    u_graph/u_game/adjust_left_cost_q[11]_i_135_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I5_O)        0.124    21.610 r  u_graph/u_game/adjust_left_cost_q[11]_i_57/O
+                         net (fo=1, routed)           0.813    22.423    u_graph/u_game/adjust_left_cost_q[11]_i_57_n_0
+    SLICE_X67Y77         LUT6 (Prop_lut6_I1_O)        0.124    22.547 r  u_graph/u_game/adjust_left_cost_q[11]_i_23/O
+                         net (fo=8, routed)           1.024    23.571    u_graph/u_game/adjust_left_cost_q[11]_i_23_n_0
+    SLICE_X84Y77         LUT3 (Prop_lut3_I1_O)        0.124    23.695 f  u_graph/u_game/adjust_left_cost_q[5]_i_8/O
+                         net (fo=1, routed)           0.340    24.035    u_graph/u_game/adjust_left_cost_q[5]_i_8_n_0
+    SLICE_X85Y77         LUT6 (Prop_lut6_I5_O)        0.124    24.159 r  u_graph/u_game/adjust_left_cost_q[5]_i_3/O
+                         net (fo=4, routed)           0.963    25.122    u_graph/u_game/cost_left[5]
+    SLICE_X84Y79         LUT4 (Prop_lut4_I1_O)        0.124    25.246 r  u_graph/u_game/adjust_left_cost_q[11]_i_15/O
+                         net (fo=1, routed)           0.433    25.680    u_graph/u_game/adjust_left_cost_q[11]_i_15_n_0
+    SLICE_X84Y79         LUT4 (Prop_lut4_I0_O)        0.124    25.804 r  u_graph/u_game/adjust_left_cost_q[11]_i_4/O
+                         net (fo=12, routed)          0.825    26.629    u_graph/u_game/adjust_left_cost2
+    SLICE_X86Y77         LUT5 (Prop_lut5_I2_O)        0.124    26.753 r  u_graph/u_game/adjust_left_cost_q[3]_i_1/O
+                         net (fo=1, routed)           0.000    26.753    u_graph/u_game/adjust_left_cost[3]
+    SLICE_X86Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[3]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                     39.724    39.724 r
+    K17                                               0.000    39.724 r  clk_board (IN)
+                         net (fo=0)                   0.000    39.724    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.404    41.128 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.162    42.290    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.814    34.475 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.012    36.488    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    36.579 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.532    38.110    u_graph/u_game/clk_out1
+    SLICE_X86Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[3]/C
+                         clock pessimism              0.453    38.563
+                         clock uncertainty           -0.144    38.419
+    SLICE_X86Y77         FDCE (Setup_fdce_C_D)        0.081    38.500    u_graph/u_game/adjust_left_cost_q_reg[3]
+  -------------------------------------------------------------------
+                         required time                         38.500
+                         arrival time                         -26.753
+  -------------------------------------------------------------------
+                         slack                                 11.748
+
+Slack (MET) :             11.755ns  (required time - arrival time)
+  Source:                 u_graph/u_game/difficulty_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/adjust_left_cost_q_reg[2]/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            39.724ns  (clk_out1_clk_wiz_0_1 rise@39.724ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        27.648ns  (logic 7.191ns (26.009%)  route 20.457ns (73.991%))
+  Logic Levels:           28  (CARRY4=6 LUT3=4 LUT4=5 LUT5=2 LUT6=8 MUXF7=2 MUXF8=1)
+  Clock Path Skew:        -0.254ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.613ns = ( 38.110 - 39.724 )
+    Source Clock Delay      (SCD):    -0.906ns
+    Clock Pessimism Removal (CPR):    0.453ns
+  Clock Uncertainty:      0.144ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.278ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.475     1.475 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.285     2.760    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.759    -4.999 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.206    -2.793    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101    -2.692 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.786    -0.906    u_graph/u_game/clk_out1
+    SLICE_X92Y21         FDCE                                         r  u_graph/u_game/difficulty_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X92Y21         FDCE (Prop_fdce_C_Q)         0.518    -0.388 r  u_graph/u_game/difficulty_reg[1]/Q
+                         net (fo=187, routed)         2.953     2.565    u_graph/u_game/difficulty[1]
+    SLICE_X78Y47         LUT5 (Prop_lut5_I1_O)        0.150     2.715 r  u_graph/u_game/cost_wait_q[3]_i_8/O
+                         net (fo=146, routed)         1.347     4.062    u_graph/u_game/cost_wait_q[3]_i_8_n_0
+    SLICE_X75Y35         LUT6 (Prop_lut6_I4_O)        0.326     4.388 r  u_graph/u_game/out_wait_x_q[0]_i_11/O
+                         net (fo=1, routed)           0.000     4.388    u_graph/u_game/out_wait_x_q[0]_i_11_n_0
+    SLICE_X75Y35         MUXF7 (Prop_muxf7_I1_O)      0.217     4.605 r  u_graph/u_game/out_wait_x_q_reg[0]_i_6/O
+                         net (fo=1, routed)           0.000     4.605    u_graph/u_game/out_wait_x_q_reg[0]_i_6_n_0
+    SLICE_X75Y35         MUXF8 (Prop_muxf8_I1_O)      0.094     4.699 r  u_graph/u_game/out_wait_x_q_reg[0]_i_2/O
+                         net (fo=46, routed)          2.357     7.055    u_graph/u_game/out_wait_x_q_reg[0]_i_2_n_0
+    SLICE_X87Y61         LUT4 (Prop_lut4_I0_O)        0.316     7.371 r  u_graph/u_game/out_left_x_q[0]_i_10/O
+                         net (fo=1, routed)           0.000     7.371    u_graph/u_game/out_left_x_q[0]_i_10_n_0
+    SLICE_X87Y61         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     7.921 r  u_graph/u_game/out_left_x_q_reg[0]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     7.921    u_graph/u_game/out_left_x_q_reg[0]_i_3_n_0
+    SLICE_X87Y62         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.035 r  u_graph/u_game/out_left_x_q_reg[9]_i_20/CO[3]
+                         net (fo=1, routed)           0.000     8.035    u_graph/u_game/out_left_x_q_reg[9]_i_20_n_0
+    SLICE_X87Y63         CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.157     8.192 r  u_graph/u_game/out_left_x_q_reg[9]_i_7/CO[1]
+                         net (fo=11, routed)          0.758     8.951    u_graph/u_game/out_left_x_q_reg[9]_i_7_n_2
+    SLICE_X87Y59         LUT3 (Prop_lut3_I1_O)        0.329     9.280 f  u_graph/u_game/out_left_x_q[1]_i_3/O
+                         net (fo=2, routed)           0.587     9.867    u_graph/u_game/out_left_x_q[1]_i_3_n_0
+    SLICE_X82Y60         LUT6 (Prop_lut6_I0_O)        0.124     9.991 f  u_graph/u_game/out_left_x_q[1]_i_2/O
+                         net (fo=38, routed)          1.534    11.526    u_graph/u_game/adjust_left_cost_q[11]_i_653_n_0
+    SLICE_X67Y64         LUT6 (Prop_lut6_I2_O)        0.124    11.650 r  u_graph/u_game/safe_left_q_i_16/O
+                         net (fo=13, routed)          0.982    12.632    u_graph/u_game/safe_left_q_i_16_n_0
+    SLICE_X65Y65         LUT4 (Prop_lut4_I0_O)        0.152    12.784 f  u_graph/u_game/safe_left_q_i_48/O
+                         net (fo=6, routed)           0.960    13.743    u_graph/u_game/safe_left_q_i_48_n_0
+    SLICE_X64Y69         LUT4 (Prop_lut4_I1_O)        0.352    14.095 r  u_graph/u_game/safe_left_q_i_83/O
+                         net (fo=1, routed)           0.000    14.095    u_graph/u_game/safe_left_q_i_83_n_0
+    SLICE_X64Y69         CARRY4 (Prop_carry4_DI[0]_CO[0])
+                                                      0.356    14.451 r  u_graph/u_game/safe_left_q_reg_i_34/CO[0]
+                         net (fo=21, routed)          0.894    15.345    u_graph/u_game/safe_left_q_i_84_0[0]
+    SLICE_X58Y72         LUT3 (Prop_lut3_I1_O)        0.399    15.744 r  u_graph/u_game/safe_left_q_i_78/O
+                         net (fo=20, routed)          0.840    16.584    u_graph/u_game/safe_left_q_i_78_n_0
+    SLICE_X58Y69         LUT6 (Prop_lut6_I3_O)        0.328    16.912 r  u_graph/u_game/adjust_left_cost_q[11]_i_530/O
+                         net (fo=1, routed)           0.000    16.912    u_graph/u_game/adjust_left_cost_q[11]_i_530_n_0
+    SLICE_X58Y69         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    17.288 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_296/CO[3]
+                         net (fo=1, routed)           0.000    17.288    u_graph/u_game/adjust_left_cost_q_reg[11]_i_296_n_0
+    SLICE_X58Y70         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.219    17.507 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_133/O[0]
+                         net (fo=19, routed)          1.231    18.738    u_graph/u_game/u_cpu_left/p_0_in[1]
+    SLICE_X57Y78         LUT3 (Prop_lut3_I1_O)        0.325    19.063 r  u_graph/u_game/adjust_left_cost_q[11]_i_291/O
+                         net (fo=4, routed)           0.686    19.749    u_graph/u_game/adjust_left_cost_q[11]_i_291_n_0
+    SLICE_X59Y79         MUXF7 (Prop_muxf7_S_O)       0.499    20.248 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_304/O
+                         net (fo=1, routed)           0.474    20.722    u_graph/u_game/adjust_left_cost_q_reg[11]_i_304_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I4_O)        0.298    21.020 r  u_graph/u_game/adjust_left_cost_q[11]_i_135/O
+                         net (fo=1, routed)           0.466    21.486    u_graph/u_game/adjust_left_cost_q[11]_i_135_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I5_O)        0.124    21.610 r  u_graph/u_game/adjust_left_cost_q[11]_i_57/O
+                         net (fo=1, routed)           0.813    22.423    u_graph/u_game/adjust_left_cost_q[11]_i_57_n_0
+    SLICE_X67Y77         LUT6 (Prop_lut6_I1_O)        0.124    22.547 r  u_graph/u_game/adjust_left_cost_q[11]_i_23/O
+                         net (fo=8, routed)           1.024    23.571    u_graph/u_game/adjust_left_cost_q[11]_i_23_n_0
+    SLICE_X84Y77         LUT3 (Prop_lut3_I1_O)        0.124    23.695 f  u_graph/u_game/adjust_left_cost_q[5]_i_8/O
+                         net (fo=1, routed)           0.340    24.035    u_graph/u_game/adjust_left_cost_q[5]_i_8_n_0
+    SLICE_X85Y77         LUT6 (Prop_lut6_I5_O)        0.124    24.159 r  u_graph/u_game/adjust_left_cost_q[5]_i_3/O
+                         net (fo=4, routed)           0.963    25.122    u_graph/u_game/cost_left[5]
+    SLICE_X84Y79         LUT4 (Prop_lut4_I1_O)        0.124    25.246 r  u_graph/u_game/adjust_left_cost_q[11]_i_15/O
+                         net (fo=1, routed)           0.433    25.680    u_graph/u_game/adjust_left_cost_q[11]_i_15_n_0
+    SLICE_X84Y79         LUT4 (Prop_lut4_I0_O)        0.124    25.804 r  u_graph/u_game/adjust_left_cost_q[11]_i_4/O
+                         net (fo=12, routed)          0.814    26.618    u_graph/u_game/adjust_left_cost2
+    SLICE_X86Y77         LUT5 (Prop_lut5_I2_O)        0.124    26.742 r  u_graph/u_game/adjust_left_cost_q[2]_i_1/O
+                         net (fo=1, routed)           0.000    26.742    u_graph/u_game/adjust_left_cost[2]
+    SLICE_X86Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[2]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                     39.724    39.724 r
+    K17                                               0.000    39.724 r  clk_board (IN)
+                         net (fo=0)                   0.000    39.724    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.404    41.128 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.162    42.290    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.814    34.475 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.012    36.488    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    36.579 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.532    38.110    u_graph/u_game/clk_out1
+    SLICE_X86Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[2]/C
+                         clock pessimism              0.453    38.563
+                         clock uncertainty           -0.144    38.419
+    SLICE_X86Y77         FDCE (Setup_fdce_C_D)        0.077    38.496    u_graph/u_game/adjust_left_cost_q_reg[2]
+  -------------------------------------------------------------------
+                         required time                         38.496
+                         arrival time                         -26.742
+  -------------------------------------------------------------------
+                         slack                                 11.755
+
+Slack (MET) :             11.773ns  (required time - arrival time)
+  Source:                 u_graph/u_game/difficulty_reg[1]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/adjust_left_cost_q_reg[1]/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            39.724ns  (clk_out1_clk_wiz_0_1 rise@39.724ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        27.628ns  (logic 7.185ns (26.006%)  route 20.443ns (73.994%))
+  Logic Levels:           28  (CARRY4=6 LUT3=4 LUT4=6 LUT5=1 LUT6=8 MUXF7=2 MUXF8=1)
+  Clock Path Skew:        -0.254ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.613ns = ( 38.110 - 39.724 )
+    Source Clock Delay      (SCD):    -0.906ns
+    Clock Pessimism Removal (CPR):    0.453ns
+  Clock Uncertainty:      0.144ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.278ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.475     1.475 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.285     2.760    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.759    -4.999 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.206    -2.793    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101    -2.692 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.786    -0.906    u_graph/u_game/clk_out1
+    SLICE_X92Y21         FDCE                                         r  u_graph/u_game/difficulty_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X92Y21         FDCE (Prop_fdce_C_Q)         0.518    -0.388 r  u_graph/u_game/difficulty_reg[1]/Q
+                         net (fo=187, routed)         2.953     2.565    u_graph/u_game/difficulty[1]
+    SLICE_X78Y47         LUT5 (Prop_lut5_I1_O)        0.150     2.715 r  u_graph/u_game/cost_wait_q[3]_i_8/O
+                         net (fo=146, routed)         1.347     4.062    u_graph/u_game/cost_wait_q[3]_i_8_n_0
+    SLICE_X75Y35         LUT6 (Prop_lut6_I4_O)        0.326     4.388 r  u_graph/u_game/out_wait_x_q[0]_i_11/O
+                         net (fo=1, routed)           0.000     4.388    u_graph/u_game/out_wait_x_q[0]_i_11_n_0
+    SLICE_X75Y35         MUXF7 (Prop_muxf7_I1_O)      0.217     4.605 r  u_graph/u_game/out_wait_x_q_reg[0]_i_6/O
+                         net (fo=1, routed)           0.000     4.605    u_graph/u_game/out_wait_x_q_reg[0]_i_6_n_0
+    SLICE_X75Y35         MUXF8 (Prop_muxf8_I1_O)      0.094     4.699 r  u_graph/u_game/out_wait_x_q_reg[0]_i_2/O
+                         net (fo=46, routed)          2.357     7.055    u_graph/u_game/out_wait_x_q_reg[0]_i_2_n_0
+    SLICE_X87Y61         LUT4 (Prop_lut4_I0_O)        0.316     7.371 r  u_graph/u_game/out_left_x_q[0]_i_10/O
+                         net (fo=1, routed)           0.000     7.371    u_graph/u_game/out_left_x_q[0]_i_10_n_0
+    SLICE_X87Y61         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     7.921 r  u_graph/u_game/out_left_x_q_reg[0]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     7.921    u_graph/u_game/out_left_x_q_reg[0]_i_3_n_0
+    SLICE_X87Y62         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.035 r  u_graph/u_game/out_left_x_q_reg[9]_i_20/CO[3]
+                         net (fo=1, routed)           0.000     8.035    u_graph/u_game/out_left_x_q_reg[9]_i_20_n_0
+    SLICE_X87Y63         CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.157     8.192 r  u_graph/u_game/out_left_x_q_reg[9]_i_7/CO[1]
+                         net (fo=11, routed)          0.758     8.951    u_graph/u_game/out_left_x_q_reg[9]_i_7_n_2
+    SLICE_X87Y59         LUT3 (Prop_lut3_I1_O)        0.329     9.280 f  u_graph/u_game/out_left_x_q[1]_i_3/O
+                         net (fo=2, routed)           0.587     9.867    u_graph/u_game/out_left_x_q[1]_i_3_n_0
+    SLICE_X82Y60         LUT6 (Prop_lut6_I0_O)        0.124     9.991 f  u_graph/u_game/out_left_x_q[1]_i_2/O
+                         net (fo=38, routed)          1.534    11.526    u_graph/u_game/adjust_left_cost_q[11]_i_653_n_0
+    SLICE_X67Y64         LUT6 (Prop_lut6_I2_O)        0.124    11.650 r  u_graph/u_game/safe_left_q_i_16/O
+                         net (fo=13, routed)          0.982    12.632    u_graph/u_game/safe_left_q_i_16_n_0
+    SLICE_X65Y65         LUT4 (Prop_lut4_I0_O)        0.152    12.784 f  u_graph/u_game/safe_left_q_i_48/O
+                         net (fo=6, routed)           0.960    13.743    u_graph/u_game/safe_left_q_i_48_n_0
+    SLICE_X64Y69         LUT4 (Prop_lut4_I1_O)        0.352    14.095 r  u_graph/u_game/safe_left_q_i_83/O
+                         net (fo=1, routed)           0.000    14.095    u_graph/u_game/safe_left_q_i_83_n_0
+    SLICE_X64Y69         CARRY4 (Prop_carry4_DI[0]_CO[0])
+                                                      0.356    14.451 r  u_graph/u_game/safe_left_q_reg_i_34/CO[0]
+                         net (fo=21, routed)          0.894    15.345    u_graph/u_game/safe_left_q_i_84_0[0]
+    SLICE_X58Y72         LUT3 (Prop_lut3_I1_O)        0.399    15.744 r  u_graph/u_game/safe_left_q_i_78/O
+                         net (fo=20, routed)          0.840    16.584    u_graph/u_game/safe_left_q_i_78_n_0
+    SLICE_X58Y69         LUT6 (Prop_lut6_I3_O)        0.328    16.912 r  u_graph/u_game/adjust_left_cost_q[11]_i_530/O
+                         net (fo=1, routed)           0.000    16.912    u_graph/u_game/adjust_left_cost_q[11]_i_530_n_0
+    SLICE_X58Y69         CARRY4 (Prop_carry4_S[3]_CO[3])
+                                                      0.376    17.288 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_296/CO[3]
+                         net (fo=1, routed)           0.000    17.288    u_graph/u_game/adjust_left_cost_q_reg[11]_i_296_n_0
+    SLICE_X58Y70         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.219    17.507 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_133/O[0]
+                         net (fo=19, routed)          1.231    18.738    u_graph/u_game/u_cpu_left/p_0_in[1]
+    SLICE_X57Y78         LUT3 (Prop_lut3_I1_O)        0.325    19.063 r  u_graph/u_game/adjust_left_cost_q[11]_i_291/O
+                         net (fo=4, routed)           0.686    19.749    u_graph/u_game/adjust_left_cost_q[11]_i_291_n_0
+    SLICE_X59Y79         MUXF7 (Prop_muxf7_S_O)       0.499    20.248 r  u_graph/u_game/adjust_left_cost_q_reg[11]_i_304/O
+                         net (fo=1, routed)           0.474    20.722    u_graph/u_game/adjust_left_cost_q_reg[11]_i_304_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I4_O)        0.298    21.020 r  u_graph/u_game/adjust_left_cost_q[11]_i_135/O
+                         net (fo=1, routed)           0.466    21.486    u_graph/u_game/adjust_left_cost_q[11]_i_135_n_0
+    SLICE_X58Y78         LUT6 (Prop_lut6_I5_O)        0.124    21.610 r  u_graph/u_game/adjust_left_cost_q[11]_i_57/O
+                         net (fo=1, routed)           0.813    22.423    u_graph/u_game/adjust_left_cost_q[11]_i_57_n_0
+    SLICE_X67Y77         LUT6 (Prop_lut6_I1_O)        0.124    22.547 r  u_graph/u_game/adjust_left_cost_q[11]_i_23/O
+                         net (fo=8, routed)           1.024    23.571    u_graph/u_game/adjust_left_cost_q[11]_i_23_n_0
+    SLICE_X84Y77         LUT3 (Prop_lut3_I1_O)        0.124    23.695 f  u_graph/u_game/adjust_left_cost_q[5]_i_8/O
+                         net (fo=1, routed)           0.340    24.035    u_graph/u_game/adjust_left_cost_q[5]_i_8_n_0
+    SLICE_X85Y77         LUT6 (Prop_lut6_I5_O)        0.124    24.159 r  u_graph/u_game/adjust_left_cost_q[5]_i_3/O
+                         net (fo=4, routed)           0.963    25.122    u_graph/u_game/cost_left[5]
+    SLICE_X84Y79         LUT4 (Prop_lut4_I1_O)        0.124    25.246 r  u_graph/u_game/adjust_left_cost_q[11]_i_15/O
+                         net (fo=1, routed)           0.433    25.680    u_graph/u_game/adjust_left_cost_q[11]_i_15_n_0
+    SLICE_X84Y79         LUT4 (Prop_lut4_I0_O)        0.124    25.804 r  u_graph/u_game/adjust_left_cost_q[11]_i_4/O
+                         net (fo=12, routed)          0.800    26.604    u_graph/u_game/adjust_left_cost2
+    SLICE_X87Y77         LUT4 (Prop_lut4_I2_O)        0.118    26.722 r  u_graph/u_game/adjust_left_cost_q[1]_i_1/O
+                         net (fo=1, routed)           0.000    26.722    u_graph/u_game/adjust_left_cost[1]
+    SLICE_X87Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                     39.724    39.724 r
+    K17                                               0.000    39.724 r  clk_board (IN)
+                         net (fo=0)                   0.000    39.724    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.404    41.128 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.162    42.290    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.814    34.475 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.012    36.488    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    36.579 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.532    38.110    u_graph/u_game/clk_out1
+    SLICE_X87Y77         FDCE                                         r  u_graph/u_game/adjust_left_cost_q_reg[1]/C
+                         clock pessimism              0.453    38.563
+                         clock uncertainty           -0.144    38.419
+    SLICE_X87Y77         FDCE (Setup_fdce_C_D)        0.075    38.494    u_graph/u_game/adjust_left_cost_q_reg[1]
+  -------------------------------------------------------------------
+                         required time                         38.494
+                         arrival time                         -26.722
+  -------------------------------------------------------------------
+                         slack                                 11.773

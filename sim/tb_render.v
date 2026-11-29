@@ -13,7 +13,7 @@ module tb_render;
     reg [3:0] lift,lane_style;
     wire [11:0] rgb;
     vga_renderer u_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,1'b1,lift,x,lane_style);
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,1'b1,lift,x,lane_style,1'b0);
     initial begin
         lane_style=4'b1111; lift=0; rank_game=0; cpu_visible=0; caught=0; cpu_x=300; cpu_top=192;
         x=100; y=200; player_x=336; player_top=448;
@@ -32,7 +32,7 @@ module tb_render;
         terrain=4; x=100; object_on=1; row_pixel=10;
         #10 if (rgb!=12'h6E4) $display("FAIL leaf");
         // HUD D: PAUSE begins at column 30 (x=480), at y=32.
-        state=1; difficulty=0; x=480; y=32;
+        state=1; difficulty=0; x=480; y=38;
         #10 if (u_renderer.char_addr!=7'h44 || !u_renderer.panel_on) $display("FAIL pause HUD D");
         x=240;
         #10 if (u_renderer.char_addr!=7'h4D) $display("FAIL general mode HUD");

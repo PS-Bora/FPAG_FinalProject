@@ -1,0 +1,451 @@
+Copyright 1986-2020 Xilinx, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2020.2 (win64) Build 3064766 Wed Nov 18 09:12:45 MST 2020
+| Date         : Sun Nov 29 15:34:36 2026
+| Host         : JG-BAE running 64-bit major release  (build 9200)
+| Command      : report_timing_summary -file timing_summary.rpt
+| Design       : top
+| Device       : 7z020-clg400
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+------------------------------------------------------------------------------------
+
+Timing Summary Report
+
+------------------------------------------------------------------------------------------------
+| Timer Settings
+| --------------
+------------------------------------------------------------------------------------------------
+
+  Enable Multi Corner Analysis               :  Yes
+  Enable Pessimism Removal                   :  Yes
+  Pessimism Removal Resolution               :  Nearest Common Node
+  Enable Input Delay Default Clock           :  No
+  Enable Preset / Clear Arcs                 :  No
+  Disable Flight Delays                      :  No
+  Ignore I/O Paths                           :  No
+  Timing Early Launch at Borrowing Latches   :  No
+  Borrow Time for Max Delay Exceptions       :  Yes
+  Merge Timing Exceptions                    :  Yes
+
+  Corner  Analyze    Analyze
+  Name    Max Paths  Min Paths
+  ------  ---------  ---------
+  Slow    Yes        Yes
+  Fast    Yes        Yes
+
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (5)
+6. checking no_output_delay (30)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (5)
+------------------------------
+ There are 5 input ports with no input delay specified. (HIGH)
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (30)
+--------------------------------
+ There are 30 ports with no output delay specified. (HIGH)
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+
+
+------------------------------------------------------------------------------------------------
+| Design Timing Summary
+| ---------------------
+------------------------------------------------------------------------------------------------
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+    -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------
+      6.043        0.000                      0                 8819        0.031        0.000                      0                 8819        2.000        0.000                       0                  4585
+
+
+All user specified timing constraints are met.
+
+
+------------------------------------------------------------------------------------------------
+| Clock Summary
+| -------------
+------------------------------------------------------------------------------------------------
+
+Clock                   Waveform(ns)         Period(ns)      Frequency(MHz)
+-----                   ------------         ----------      --------------
+board_clk               {0.000 4.000}        8.000           125.000
+  clk_out1_clk_wiz_0_1  {0.000 19.862}       39.724          25.174
+  clkfbout_clk_wiz_0_1  {0.000 28.000}       56.000          17.857
+
+
+------------------------------------------------------------------------------------------------
+| Intra Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+Clock                       WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+-----                       -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------
+board_clk                                                                                                                                                                 2.000        0.000                       0                     1
+  clk_out1_clk_wiz_0_1        6.043        0.000                      0                 8819        0.031        0.000                      0                 8819       19.362        0.000                       0                  4581
+  clkfbout_clk_wiz_0_1                                                                                                                                                   44.000        0.000                       0                     3
+
+
+------------------------------------------------------------------------------------------------
+| Inter Clock Table
+| -----------------
+------------------------------------------------------------------------------------------------
+
+From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints
+----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------
+
+
+------------------------------------------------------------------------------------------------
+| Other Path Groups Table
+| -----------------------
+------------------------------------------------------------------------------------------------
+
+Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints
+----------    ----------    --------          -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------
+
+
+------------------------------------------------------------------------------------------------
+| Timing Details
+| --------------
+------------------------------------------------------------------------------------------------
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  board_clk
+  To Clock:  board_clk
+
+Setup :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack        2.000ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         board_clk
+Waveform(ns):       { 0.000 4.000 }
+Period(ns):         8.000
+Sources:            { clk_board }
+
+Check Type        Corner  Lib Pin            Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
+Min Period        n/a     MMCME2_ADV/CLKIN1  n/a            1.249         8.000       6.751      MMCME2_ADV_X1Y2  u_clk/inst/mmcm_adv_inst/CLKIN1
+Max Period        n/a     MMCME2_ADV/CLKIN1  n/a            100.000       8.000       92.000     MMCME2_ADV_X1Y2  u_clk/inst/mmcm_adv_inst/CLKIN1
+Low Pulse Width   Slow    MMCME2_ADV/CLKIN1  n/a            2.000         4.000       2.000      MMCME2_ADV_X1Y2  u_clk/inst/mmcm_adv_inst/CLKIN1
+High Pulse Width  Slow    MMCME2_ADV/CLKIN1  n/a            2.000         4.000       2.000      MMCME2_ADV_X1Y2  u_clk/inst/mmcm_adv_inst/CLKIN1
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clk_out1_clk_wiz_0_1
+  To Clock:  clk_out1_clk_wiz_0_1
+
+Setup :            0  Failing Endpoints,  Worst Slack        6.043ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.031ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack       19.362ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Max Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             6.043ns  (required time - arrival time)
+  Source:                 u_graph/u_game/difficulty_reg[2]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/frame_crash_reg/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            39.724ns  (clk_out1_clk_wiz_0_1 rise@39.724ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        33.507ns  (logic 7.182ns (21.434%)  route 26.325ns (78.566%))
+  Logic Levels:           33  (CARRY4=4 LUT3=3 LUT4=3 LUT5=5 LUT6=16 MUXF7=2)
+  Clock Path Skew:        -0.107ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    -1.581ns = ( 38.143 - 39.724 )
+    Source Clock Delay      (SCD):    -0.906ns
+    Clock Pessimism Removal (CPR):    0.567ns
+  Clock Uncertainty:      0.144ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.278ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.475     1.475 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.285     2.760    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.759    -4.999 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.206    -2.793    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101    -2.692 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.786    -0.906    u_graph/u_game/clk_out1
+    SLICE_X92Y21         FDCE                                         r  u_graph/u_game/difficulty_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X92Y21         FDCE (Prop_fdce_C_Q)         0.518    -0.388 f  u_graph/u_game/difficulty_reg[2]/Q
+                         net (fo=190, routed)         1.661     1.273    u_graph/u_game/difficulty[2]
+    SLICE_X92Y39         LUT3 (Prop_lut3_I2_O)        0.150     1.423 r  u_graph/u_game/prefer_left_q_i_8/O
+                         net (fo=15, routed)          0.461     1.884    u_graph/u_game/prefer_left_q_i_8_n_0
+    SLICE_X92Y36         LUT6 (Prop_lut6_I2_O)        0.328     2.212 r  u_graph/u_game/easy_target_y[2]_i_5/O
+                         net (fo=1, routed)           0.415     2.627    u_graph/u_game/easy_target_y[2]_i_5_n_0
+    SLICE_X91Y36         LUT6 (Prop_lut6_I1_O)        0.124     2.751 r  u_graph/u_game/easy_target_y[2]_i_2/O
+                         net (fo=30, routed)          1.839     4.589    u_graph/u_game/move_y1
+    SLICE_X53Y37         LUT4 (Prop_lut4_I1_O)        0.150     4.739 r  u_graph/u_game/easy_target_y[3]_i_54/O
+                         net (fo=140, routed)         1.360     6.099    u_graph/u_game/easy_target_y[3]_i_54_n_0
+    SLICE_X69Y33         LUT6 (Prop_lut6_I2_O)        0.326     6.425 f  u_graph/u_game/easy_target_y[3]_i_26/O
+                         net (fo=1, routed)           0.670     7.096    u_graph/u_game/easy_target_y[3]_i_26_n_0
+    SLICE_X69Y33         LUT6 (Prop_lut6_I0_O)        0.124     7.220 f  u_graph/u_game/easy_target_y[3]_i_7/O
+                         net (fo=2, routed)           0.592     7.812    u_graph/u_game/kind[0]
+    SLICE_X68Y37         LUT6 (Prop_lut6_I3_O)        0.124     7.936 r  u_graph/u_game/player_x[3]_i_3/O
+                         net (fo=58, routed)          0.715     8.651    u_graph/u_game/move_x1
+    SLICE_X83Y39         LUT6 (Prop_lut6_I5_O)        0.124     8.775 r  u_graph/u_game/easy_target_y[3]_i_91/O
+                         net (fo=8, routed)           1.698    10.473    u_graph/u_game/easy_target_y[3]_i_91_n_0
+    SLICE_X34Y40         LUT6 (Prop_lut6_I4_O)        0.124    10.597 r  u_graph/u_game/easy_target_y[3]_i_50/O
+                         net (fo=1, routed)           0.000    10.597    u_graph/u_game/easy_target_y[3]_i_50_n_0
+    SLICE_X34Y40         MUXF7 (Prop_muxf7_I0_O)      0.241    10.838 r  u_graph/u_game/easy_target_y_reg[3]_i_18/O
+                         net (fo=1, routed)           1.283    12.121    u_graph/u_game/easy_target_y_reg[3]_i_18_n_0
+    SLICE_X53Y40         LUT6 (Prop_lut6_I3_O)        0.298    12.419 r  u_graph/u_game/easy_target_y[3]_i_5/O
+                         net (fo=1, routed)           0.922    13.341    u_graph/u_game/move_y336_in
+    SLICE_X68Y37         LUT5 (Prop_lut5_I1_O)        0.124    13.465 r  u_graph/u_game/easy_target_y[3]_i_3/O
+                         net (fo=120, routed)         1.272    14.737    u_graph/u_game/move_y1162_out
+    SLICE_X90Y38         LUT5 (Prop_lut5_I4_O)        0.117    14.854 r  u_graph/u_game/player_y[2]_i_2/O
+                         net (fo=91, routed)          1.157    16.012    u_graph/u_game/move_y[1]
+    SLICE_X79Y36         LUT6 (Prop_lut6_I2_O)        0.331    16.343 r  u_graph/u_game/easy_target_x[1]_i_38/O
+                         net (fo=1, routed)           0.151    16.494    u_graph/u_game/easy_target_x[1]_i_38_n_0
+    SLICE_X79Y36         LUT6 (Prop_lut6_I3_O)        0.124    16.618 r  u_graph/u_game/easy_target_x[1]_i_27/O
+                         net (fo=1, routed)           0.453    17.071    u_graph/u_game/easy_target_x[1]_i_27_n_0
+    SLICE_X82Y36         LUT6 (Prop_lut6_I0_O)        0.124    17.195 r  u_graph/u_game/easy_target_x[1]_i_14/O
+                         net (fo=5, routed)           1.128    18.323    u_graph/u_game/easy_target_x[1]_i_14_n_0
+    SLICE_X82Y48         LUT4 (Prop_lut4_I3_O)        0.124    18.447 r  u_graph/u_game/easy_target_x[4]_i_52/O
+                         net (fo=1, routed)           0.000    18.447    u_graph/u_game/easy_target_x[4]_i_52_n_0
+    SLICE_X82Y48         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    18.980 r  u_graph/u_game/easy_target_x_reg[4]_i_28/CO[3]
+                         net (fo=1, routed)           0.000    18.980    u_graph/u_game/easy_target_x_reg[4]_i_28_n_0
+    SLICE_X82Y49         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239    19.219 f  u_graph/u_game/easy_target_x_reg[4]_i_16/O[2]
+                         net (fo=1, routed)           0.578    19.796    u_graph/u_game/easy_target_x_reg[4]_i_16_n_5
+    SLICE_X83Y49         LUT3 (Prop_lut3_I0_O)        0.301    20.097 r  u_graph/u_game/easy_target_x[4]_i_14/O
+                         net (fo=2, routed)           0.698    20.796    u_graph/u_game/easy_target_x[4]_i_14_n_0
+    SLICE_X83Y50         LUT6 (Prop_lut6_I1_O)        0.124    20.920 r  u_graph/u_game/easy_target_x[4]_i_4/O
+                         net (fo=11, routed)          0.646    21.565    u_graph/u_game/easy_target_x[4]_i_4_n_0
+    SLICE_X84Y47         LUT6 (Prop_lut6_I4_O)        0.124    21.689 r  u_graph/u_game/player_x[3]_i_2/O
+                         net (fo=29, routed)          1.576    23.265    u_graph/u_game/in9[3]
+    SLICE_X64Y49         LUT5 (Prop_lut5_I1_O)        0.124    23.389 f  u_graph/u_game/frame_crash_i_155/O
+                         net (fo=3, routed)           0.856    24.245    u_graph/u_game/frame_crash_i_155_n_0
+    SLICE_X64Y46         LUT4 (Prop_lut4_I0_O)        0.153    24.398 r  u_graph/u_game/frame_crash_i_423/O
+                         net (fo=1, routed)           0.000    24.398    u_graph/u_game/frame_crash_i_423_n_0
+    SLICE_X64Y46         CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.353    24.751 r  u_graph/u_game/frame_crash_reg_i_254/CO[3]
+                         net (fo=1, routed)           0.000    24.751    u_graph/u_game/frame_crash_reg_i_254_n_0
+    SLICE_X64Y47         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.271    25.022 r  u_graph/u_game/frame_crash_reg_i_130/CO[0]
+                         net (fo=5, routed)           0.500    25.522    u_graph/u_game/check_l1
+    SLICE_X64Y48         LUT3 (Prop_lut3_I1_O)        0.373    25.895 r  u_graph/u_game/frame_crash_i_235/O
+                         net (fo=16, routed)          1.492    27.387    u_graph/u_game/check_l[6]
+    SLICE_X33Y47         LUT6 (Prop_lut6_I2_O)        0.124    27.511 f  u_graph/u_game/frame_crash_i_135/O
+                         net (fo=1, routed)           0.000    27.511    u_graph/u_game/frame_crash_i_135_n_0
+    SLICE_X33Y47         MUXF7 (Prop_muxf7_I1_O)      0.217    27.728 f  u_graph/u_game/frame_crash_reg_i_64/O
+                         net (fo=1, routed)           1.155    28.883    u_graph/u_game/frame_crash_reg_i_64_n_0
+    SLICE_X45Y47         LUT6 (Prop_lut6_I5_O)        0.299    29.182 f  u_graph/u_game/frame_crash_i_29/O
+                         net (fo=2, routed)           1.322    30.504    u_graph/u_game/crash445_in
+    SLICE_X71Y49         LUT5 (Prop_lut5_I0_O)        0.124    30.628 r  u_graph/u_game/frame_crash_i_12/O
+                         net (fo=1, routed)           0.931    31.559    u_graph/u_game/frame_crash_i_12_n_0
+    SLICE_X92Y49         LUT5 (Prop_lut5_I0_O)        0.124    31.683 r  u_graph/u_game/frame_crash_i_4/O
+                         net (fo=1, routed)           0.794    32.477    u_graph/u_game/frame_crash_i_4_n_0
+    SLICE_X86Y49         LUT6 (Prop_lut6_I5_O)        0.124    32.601 r  u_graph/u_game/frame_crash_i_1/O
+                         net (fo=1, routed)           0.000    32.601    u_graph/u_game/crash
+    SLICE_X86Y49         FDCE                                         r  u_graph/u_game/frame_crash_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                     39.724    39.724 r
+    K17                                               0.000    39.724 r  clk_board (IN)
+                         net (fo=0)                   0.000    39.724    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         1.404    41.128 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           1.162    42.290    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -7.814    34.475 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           2.012    36.488    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    36.579 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        1.564    38.143    u_graph/u_game/clk_out1
+    SLICE_X86Y49         FDCE                                         r  u_graph/u_game/frame_crash_reg/C
+                         clock pessimism              0.567    38.710
+                         clock uncertainty           -0.144    38.567
+    SLICE_X86Y49         FDCE (Setup_fdce_C_D)        0.077    38.644    u_graph/u_game/frame_crash_reg
+  -------------------------------------------------------------------
+                         required time                         38.644
+                         arrival time                         -32.601
+  -------------------------------------------------------------------
+                         slack                                  6.043
+
+
+
+
+
+Min Delay Paths
+--------------------------------------------------------------------------------------
+Slack (MET) :             0.031ns  (arrival time - required time)
+  Source:                 u_graph/u_game/seed_cars_reg[30]/C
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Destination:            u_graph/u_game/seed_cars_reg[31]/D
+                            (rising edge-triggered cell FDCE clocked by clk_out1_clk_wiz_0_1  {rise@0.000ns fall@19.862ns period=39.724ns})
+  Path Group:             clk_out1_clk_wiz_0_1
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk_out1_clk_wiz_0_1 rise@0.000ns - clk_out1_clk_wiz_0_1 rise@0.000ns)
+  Data Path Delay:        0.368ns  (logic 0.141ns (38.295%)  route 0.227ns (61.705%))
+  Logic Levels:           0
+  Clock Path Skew:        0.267ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    -0.888ns
+    Source Clock Delay      (SCD):    -0.653ns
+    Clock Pessimism Removal (CPR):    -0.503ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         0.243     0.243 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.440     0.683    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -2.613    -1.930 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           0.696    -1.233    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026    -1.207 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        0.555    -0.653    u_graph/u_game/clk_out1
+    SLICE_X51Y37         FDCE                                         r  u_graph/u_game/seed_cars_reg[30]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y37         FDCE (Prop_fdce_C_Q)         0.141    -0.512 r  u_graph/u_game/seed_cars_reg[30]/Q
+                         net (fo=2, routed)           0.227    -0.284    u_graph/u_game/seed_cars[30]
+    SLICE_X45Y39         FDCE                                         r  u_graph/u_game/seed_cars_reg[31]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_out1_clk_wiz_0_1 rise edge)
+                                                      0.000     0.000 r
+    K17                                               0.000     0.000 r  clk_board (IN)
+                         net (fo=0)                   0.000     0.000    u_clk/inst/clk_in1
+    K17                  IBUF (Prop_ibuf_I_O)         0.431     0.431 r  u_clk/inst/clkin1_ibufg/O
+                         net (fo=1, routed)           0.480     0.911    u_clk/inst/clk_in1_clk_wiz_0
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                     -3.407    -2.496 r  u_clk/inst/mmcm_adv_inst/CLKOUT0
+                         net (fo=1, routed)           0.752    -1.744    u_clk/inst/clk_out1_clk_wiz_0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029    -1.715 r  u_clk/inst/clkout1_buf/O
+                         net (fo=4579, routed)        0.827    -0.888    u_graph/u_game/clk_out1
+    SLICE_X45Y39         FDCE                                         r  u_graph/u_game/seed_cars_reg[31]/C
+                         clock pessimism              0.503    -0.385
+    SLICE_X45Y39         FDCE (Hold_fdce_C_D)         0.070    -0.315    u_graph/u_game/seed_cars_reg[31]
+  -------------------------------------------------------------------
+                         required time                          0.315
+                         arrival time                          -0.284
+  -------------------------------------------------------------------
+                         slack                                  0.031
+
+
+
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clk_out1_clk_wiz_0_1
+Waveform(ns):       { 0.000 19.862 }
+Period(ns):         39.724
+Sources:            { u_clk/inst/mmcm_adv_inst/CLKOUT0 }
+
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
+Min Period        n/a     BUFG/I              n/a            2.155         39.724      37.568     BUFGCTRL_X0Y16   u_clk/inst/clkout1_buf/I
+Max Period        n/a     MMCME2_ADV/CLKOUT0  n/a            213.360       39.724      173.636    MMCME2_ADV_X1Y2  u_clk/inst/mmcm_adv_inst/CLKOUT0
+Low Pulse Width   Fast    FDRE/C              n/a            0.500         19.862      19.362     SLICE_X20Y24     u_graph/u_game/history_reg[5][57]/C
+High Pulse Width  Slow    FDCE/C              n/a            0.500         19.862      19.362     SLICE_X32Y64     u_graph/u_game/blue_mask_reg[1][6]/C
+
+
+
+---------------------------------------------------------------------------------------------------
+From Clock:  clkfbout_clk_wiz_0_1
+  To Clock:  clkfbout_clk_wiz_0_1
+
+Setup :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+Hold  :           NA  Failing Endpoints,  Worst Slack           NA  ,  Total Violation           NA
+PW    :            0  Failing Endpoints,  Worst Slack       44.000ns,  Total Violation        0.000ns
+---------------------------------------------------------------------------------------------------
+
+
+Pulse Width Checks
+--------------------------------------------------------------------------------------
+Clock Name:         clkfbout_clk_wiz_0_1
+Waveform(ns):       { 0.000 28.000 }
+Period(ns):         56.000
+Sources:            { u_clk/inst/mmcm_adv_inst/CLKFBOUT }
+
+Check Type  Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location         Pin
+Min Period  n/a     BUFG/I              n/a            2.155         56.000      53.845     BUFGCTRL_X0Y17   u_clk/inst/clkf_buf/I
+Max Period  n/a     MMCME2_ADV/CLKFBIN  n/a            100.000       56.000      44.000     MMCME2_ADV_X1Y2  u_clk/inst/mmcm_adv_inst/CLKFBIN

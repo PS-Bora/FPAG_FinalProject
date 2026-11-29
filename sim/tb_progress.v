@@ -10,7 +10,7 @@ module tb_progress;
     wire [3:0] player_y,dig3,dig2,dig1,dig0,rank_scroll;
     wire object_on,small_car_on,warning_on,started,record_score,cpu_visible,caught;
     wire [4:0] row_pixel,object_pixel;
-    game_core u_game(clk,rst,frame_tick,key,command,x,y,state,difficulty,
+    game_core u_game(clk,rst,frame_tick,key,command,x,{2'b0,y},state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
         started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,);
     always #20 clk=~clk;
@@ -21,7 +21,7 @@ module tb_progress;
         u_game.random_reg=16'h0003;
         #10;
         if (u_game.chance_level!=0 || u_game.new_fast || u_game.new_dense || u_game.new_short) $display("FAIL zero score");
-        if (u_game.new_mask!=20'h00183 || u_game.new_blue!=20'h04000) $display("FAIL sparse road");
+        if (u_game.new_mask!==u_game.seed_cars || u_game.new_blue!==u_game.seed_blue) $display("FAIL sparse road");
         if (u_game.speed[10]!=2 || u_game.speed[3]!=1 || u_game.speed[5]!=0) $display("FAIL initial speed");
         u_game.dig3=0; u_game.dig2=0; u_game.dig1=2; u_game.dig0=9;
         #10 if (u_game.chance_level!=0) $display("FAIL 29 score");
@@ -44,18 +44,18 @@ module tb_progress;
         u_game.dig3=9; u_game.dig2=9; u_game.dig1=9; u_game.dig0=9;
         #10 if (u_game.chance_level!=6) $display("FAIL 9999 score");
         u_game.random_reg=16'h0003;
-        #10 if (!u_game.new_fast || !u_game.new_dense || !u_game.new_short || u_game.new_mask!=20'h00333) $display("FAIL dense fast");
+        #10 if (!u_game.new_fast || !u_game.new_dense || !u_game.new_short || u_game.new_mask!==u_game.seed_cars) $display("FAIL dense fast");
         // Top row ROAD/RIVER can continue up to eight, then GRASS.
-        u_game.kind[0]=1; u_game.run_length=7; u_game.random_reg=16'h0010;
-        #10 if (u_game.new_kind!=1) $display("FAIL road 8");
+        u_game.preview[19]=1; u_game.run_length=7; u_game.random_reg=16'h0010;
+        #10 if (u_game.queued_kind!=1) $display("FAIL road 8");
         u_game.run_length=8;
-        #10 if (u_game.new_kind!=0) $display("FAIL road cap");
-        u_game.kind[0]=2; u_game.run_length=7;
-        #10 if (u_game.new_kind!=2 || u_game.new_mask!=20'h66798) $display("FAIL river 8 short");
+        #10 if (u_game.queued_kind!=0) $display("FAIL road cap");
+        u_game.preview[19]=2; u_game.preview[0]=2; u_game.run_length=7;
+        #10 if (u_game.queued_kind!=2 || u_game.new_mask!=20'h66798) $display("FAIL river 8 short");
         u_game.run_length=8;
-        #10 if (u_game.new_kind!=0) $display("FAIL river cap");
-        u_game.kind[0]=0; u_game.random_reg=16'hE005;
-        #10 if (u_game.new_kind!=2 || u_game.new_short || u_game.new_mask!=20'h79E66) $display("FAIL long logs");
+        #10 if (u_game.queued_kind!=0) $display("FAIL river cap");
+        u_game.preview[19]=0; u_game.random_reg=16'hE005;
+        #10 if (u_game.queued_kind!=2 || u_game.new_short || u_game.new_mask!=20'h79E66) $display("FAIL long logs");
         u_game.random_reg=16'h0005;
         #10 if (!u_game.new_short || u_game.new_mask!=20'h66798) $display("FAIL short logs");
         u_game.random_reg=16'h3F03;

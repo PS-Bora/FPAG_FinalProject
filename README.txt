@@ -1,3 +1,8 @@
+V9 — Zybo Z7-20
+현재 프로젝트는 C:/FPGA/Crossy_V9/project/v9.xpr이며, 소스 기준은 루트 rtl/ 전체(traffic_step.v 포함)이다.
+순위 화면은 게임 선택에서 7, 길건너 친구들의 모드별 순위는 1 일반 / 2 쉬움 / 3 보통 / 4 어려움 / 5 스마트로 선택한다.
+검증 기록과 버전별 변경은 PROJECT_STATUS.md, CHANGELOG.md를 참고한다.
+
 V8 — Zybo Z7-20
 현재 적용 및 검증 기록은 PROJECT_STATUS.md의 V8 절과 docs/FPGA_Report/v8을 참고한다.
 모드 선택: 1 일반, 2 쉬움, 3 보통, 4 어려움, 5 Smart. 아래는 V5 인계 기록이다.

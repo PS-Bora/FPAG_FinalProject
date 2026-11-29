@@ -6,7 +6,7 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
     input [3:0] y,old_y,target_y;
     input legal,dir,train_active;
     input [2:0] kind,speed;
-    input [19:0] mask,blue;
+    input [31:0] mask,blue;
     input [10:0] train_pos;
     input [4:0] scroll_px,scroll_step;
     input [11:0] penalty;
@@ -19,7 +19,7 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
     reg [3:0] dy;
     reg [9:0] horizon;
     reg danger;
-    wire [19:0] cars;
+    wire [31:0] cars;
     assign cars=mask|blue;
     always @(*) begin
         result_x=x; safe=legal; danger=0;
@@ -35,9 +35,9 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
         end
         l=result_x-10; r=result_x+9;
         if (l>=offset) cl=l-offset;
-        else cl=l+11'd640-offset;
+        else cl=l+((kind==1) ? 11'd0 : 11'd640)-offset;
         if (r>=offset) cr=r-offset;
-        else cr=r+11'd640-offset;
+        else cr=r+((kind==1) ? 11'd0 : 11'd640)-offset;
         center_y={2'b0,y,5'b0}-11'd32+scroll_px+scroll_step+11'd16;
         if (y==0 || center_y>=480 || result_x<10 || result_x>630) safe=0;
         case (kind)
@@ -51,15 +51,9 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
         // 최대 이동량 32px: 20px 캐릭터 폭과 합쳐도 52px 이하.
         horizon={4'b0,speed,3'b0};
         edge_l=cl; edge_r=cr;
-        if (dir) begin
-            if (cl>=horizon) edge_l=cl-horizon;
-            else edge_l=cl+11'd640-horizon;
-        end else begin
-            if (cr+11'd0+horizon>=640) edge_r=cr+11'd0+horizon-640;
-            else edge_r=cr+horizon;
-        end
-        if (edge_l+11'd32>=640) cm=edge_l+11'd32-640;
-        else cm=edge_l+32;
+        if (dir) edge_l=cl-horizon;
+        else edge_r=cr+horizon;
+        cm=edge_l+32;
         if (kind==1) begin
             if (cars[edge_l[9:5]] || cars[edge_r[9:5]]) danger=1;
             if (horizon+10'd19>=32 && cars[cm[9:5]]) danger=1;

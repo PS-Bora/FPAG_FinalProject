@@ -59,13 +59,44 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     end
     assign rank_index=rank_scroll+y[8:5]-4'd5;
     input_ctrl u_input(clk,rst,frame_tick,key,key_pulse,command);
-    game_core #(.SCROLL_FRAMES(SCROLL_FRAMES)) u_game(clk,rst,frame_tick,key,command,world_x[9:0],world_y[9:0],state,difficulty,
+    game_core #(.SCROLL_FRAMES(SCROLL_FRAMES)) u_game(clk,rst,frame_tick,key,command,world_x[9:0],world_y,state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
         started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style);
-    rank_table u_rank(clk,rst,(record_score && difficulty!=2),current_score,rank_index,human_rank_score,rank_valid_raw);
+    reg [2:0] rank_mode;
+    always @(posedge clk or posedge rst) begin
+        if (rst) rank_mode<=0;
+        else if (state!=5) rank_mode<=0;
+        else if (frame_tick && rank_game==0) begin
+            case (command)
+                5'h11: rank_mode<=0;
+                5'h12: rank_mode<=1;
+                5'h13: rank_mode<=3;
+                5'h14: rank_mode<=4;
+                5'h15: rank_mode<=2;
+                default: begin end
+            endcase
+        end
+    end
+    wire [15:0] rank_score_0;
+    wire rank_valid_0;
+    rank_table u_rank(clk,rst,record_score && difficulty==0,current_score,rank_index,rank_score_0,rank_valid_0);
+    wire [15:0] rank_score_1;
+    wire rank_valid_1;
+    rank_table u_rank_1(clk,rst,record_score && difficulty==1,current_score,rank_index,rank_score_1,rank_valid_1);
+    wire [15:0] rank_score_2;
+    wire rank_valid_2;
+    rank_table u_rank_2(clk,rst,record_score && difficulty==2,current_score,rank_index,rank_score_2,rank_valid_2);
+    wire [15:0] rank_score_3;
+    wire rank_valid_3;
+    rank_table u_rank_3(clk,rst,record_score && difficulty==3,current_score,rank_index,rank_score_3,rank_valid_3);
+    wire [15:0] rank_score_4;
+    wire rank_valid_4;
+    rank_table u_rank_4(clk,rst,record_score && difficulty==4,current_score,rank_index,rank_score_4,rank_valid_4);
+    assign human_rank_score=(rank_mode==0) ? rank_score_0 : (rank_mode==1) ? rank_score_1 : (rank_mode==2) ? rank_score_2 : (rank_mode==3) ? rank_score_3 : rank_score_4;
+    assign rank_valid_raw=(rank_mode==0) ? rank_valid_0 : (rank_mode==1) ? rank_valid_1 : (rank_mode==2) ? rank_valid_2 : (rank_mode==3) ? rank_valid_3 : rank_valid_4;
     assign rank_valid=(rank_game==0 && rank_valid_raw);
-    vga_renderer u_renderer(x,y,state,difficulty,px,py,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style);
+    vga_renderer u_renderer(x,y,state,(state==5 ? rank_mode : difficulty),px,py,terrain,object_on,small_car_on,warning_on,
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cx,cy,caught,land_visible,lift,world_x[9:0],lane_style,(world_x<640 && (world_y<1040 || world_y>=3520)));
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

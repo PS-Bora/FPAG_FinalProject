@@ -37,3 +37,12 @@
 - OVER에서 지형별 오프셋과 열차 타이머를 갱신한다. 점수 영역만 음영 처리하고 나머지 문구 옆에는 글자 단위 그림자를 그린다.
 - sim/tb_cpu.v, tb_game.v, tb_progress.v, tb_render.v에서 변경된 모드 선택·속도·재등장·배경 애니메이션·강 마스크·화면 색을 검사한다.
 - 2026-11-29 검증 완료. XSim 테스트 7개 통과, Vivado 2020.2 배선 후 WNS +8.336 ns, WHS +0.100 ns, TNS·THS 0 ns, setup·hold 위반 각각 0/2,478. LUT 7,977개, FF 1,371개. 기존 입력 클럭 중복 정의 경고는 남아 있다. 실물 보드 플레이는 미검증이다.
+
+## V9 — 2026-11-29
+
+- 홈 이동키 배치에 등호와 방향 화살표를 추가했다. 글자 비율을 가로 2배·세로 3배로 조정하고, 메뉴 포함 텍스트 줄마다 배경 색을 절반 밝기로 합성한다. 모드 메뉴에서 2·3·4번을 묶었다. 관련 파일은 `rtl/font_rom.v`, `rtl/text_renderer.v`, `rtl/vga_renderer.v`다.
+- 사람 공용 순위표를 `rtl/graph_mod.v`에서 다섯 모드별 테이블로 교체했다. 실제 1위가 있는 경우에만 금왕관이 나온다. `rtl/game_core.v`에서 모드 전환 시 스크롤 위치를 초기화한다.
+- 플레이 영역 바깥을 단색으로 채우던 출력을 지형 예고·정지한 과거 행·측면 풀밭으로 바꿨다. `rtl/game_core.v`의 preview, departing, history가 진입과 퇴장 데이터를 관리한다.
+- 고정 차량 마스크 순환을 `rtl/traffic_step.v` 기반의 도로별 양방향 차량 생성으로 바꿨다. 차량 출현과 크기의 확률을 따로 조절한다. `rtl/cpu_candidate.v`는 도로 끝에서 새 좌표 폭으로 예측한다.
+- `sim/tb_cpu.v`, `sim/tb_game.v`, `sim/tb_progress.v`, `sim/tb_render.v`의 포트·기대값을 갱신하고 `sim/tb_v9.v`에 순위·생성·스크롤 경계 회귀를 추가했다.
+- XSim 9종 통과. 추가한 `sim/tb_traffic.v`에서 도로 배열 변화 및 차량 출현·대형 비율 증가를 확인했다. Vivado 2020.2 배선 후 WNS +6.043 ns, WHS +0.031 ns, setup·hold 위반 0개로 비트스트림 생성 완료. 검증 자료는 `docs/FPGA_Report/v9/`와 `docs/v9_*.png`이다. 기존 클럭·핀 관련 경고와 실물 보드 확인은 남아 있다.

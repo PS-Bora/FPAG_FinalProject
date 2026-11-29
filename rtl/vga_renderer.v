@@ -1,5 +1,5 @@
 module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-    row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land_visible,lift,world_x,lane_style);
+    row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land_visible,lift,world_x,lane_style,extended_land);
     input [9:0] x,y,player_x,player_top;
     input [2:0] state,terrain;
     input [2:0] difficulty;
@@ -12,7 +12,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     input [15:0] rank_score;
     output reg [11:0] rgb;
     input [3:0] lane_style; // 윗면, 진행 방향, 왼쪽 끝, 오른쪽 끝
-    input land_visible;
+    input land_visible,extended_land;
     wire front_tile,back_tile;
     wire [4:0] nose;
     assign front_tile=lane_style[2] ? lane_style[0] : lane_style[1];
@@ -39,7 +39,23 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
         (player_py>=10 || (x>=player_x-4 && x<player_x+7)) &&
         (player_py<23 || (x>=player_x-6 && x<player_x-2) || (x>=player_x+2 && x<player_x+6));
     text_renderer u_text(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,panel_on,text_on,char_addr,rank_game,caught);
-    font_rom u_font({char_addr,y[4:1]},font_word);
+    // Center each 5x7 glyph in its 16x32 cell using 2x3 screen pixels.
+    reg [3:0] glyph_row;
+    always @(*) begin
+        case (y[4:0])
+            5,6,7: glyph_row=0;
+            8,9,10: glyph_row=2;
+            11,12,13: glyph_row=4;
+            14,15,16: glyph_row=6;
+            17,18,19: glyph_row=8;
+            20,21,22: glyph_row=10;
+            23,24,25: glyph_row=12;
+            default: glyph_row=14;
+        endcase
+    end
+    wire [9:0] verge_y;
+    assign verge_y=(y<<1)+10'd80-x;
+    font_rom u_font({char_addr,glyph_row},font_word);
     assign font_bit=font_word[~x[3:1]];
     always @(*) begin
         case (terrain)
@@ -109,7 +125,12 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             7: rgb=12'h264;
             default: rgb=0;
         endcase
-        if (!land_visible) rgb=12'hABD;
+        if (!land_visible && extended_land) rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
+        else if (!land_visible) begin
+            rgb=(world_x[6] ^ verge_y[6]) ? 12'h465 : 12'h475;
+            if ((world_x[5:0]==19 && verge_y[5:0]>=28 && verge_y[5:0]<=31) ||
+                (world_x[5:0]==22 && verge_y[5:0]>=27 && verge_y[5:0]<=29)) rgb=12'h686;
+        end
         if (land_visible && ((x>=player_x-9 && x<player_x+11 && y>=player_top+23 && y<player_top+28)
             || (cpu_visible && x>=cpu_x-9 && x<cpu_x+11 && y>=cpu_top+23 && y<cpu_top+28)))
             rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
@@ -127,12 +148,11 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             else if (player_py>=15 && player_py<=19 && x<player_x) rgb=(difficulty==2) ? 12'h49C : 12'hDDB;
             else if (player_py>=11 && player_py<=14 && x>=player_x+3 && x<player_x+7) rgb=12'h111;
         end
-        if (panel_on && state!=3) rgb=12'h123;
-        if (state==3 && text_on) begin
-            if ((y[8:5]==6 || (difficulty==2 && y[8:5]==7)) && x>=168 && x<456)
-                rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
-            if (((font_word<<1 | font_word>>1) & (8'b1 << (~x[3:1] & 3'd7)))!=0) rgb=12'h123;
-        end
+        if (panel_on) rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
+        if (state==5 && rank_game==0 && rank_index==0 && rank_valid && y[8:5]==5 &&
+            x>=171 && x<=187 && y[4:0]>=9 && y[4:0]<=22 &&
+            (y[4:0]>=15 || x<174 || x>184 || (x>=177 && x<=181)))
+            rgb=(y[4:0]>=20) ? 12'hB70 : 12'hFD4;
         if (text_on && font_bit) rgb=12'hFFF;
     end
 endmodule
