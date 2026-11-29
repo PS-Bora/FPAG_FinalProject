@@ -24,7 +24,7 @@ module tb_render;
     wire [11:0] rail_rgb;
     wire [9:0] rail_foot;
     scenery_lane u_rail(rail_x,rail_y,roof,3'd3,32'd0,32'd0,10'd0,1'b0,
-        train_time,rail_rgb,rail_foot);
+        train_time,rail_rgb,rail_foot,1'b0);
     initial begin
         lane_style=4'b1111; lift=0; rank_game=0; cpu_visible=0; caught=0; cpu_x=300; cpu_top=192;
         x=100; y=200; player_x=336; player_top=448;
@@ -39,7 +39,7 @@ module tb_render;
         x=320; row_pixel=19; warning_on=0;
         #10 if (rgb!=12'h2F3) $display("FAIL green signal");
         terrain=4; x=100; object_on=1; row_pixel=10;
-        #10 if (rgb!=12'h6E4) $display("FAIL leaf");
+        #10 if (rgb!=12'h5B3) $display("FAIL leaf");
         // HUD D: PAUSE begins at column 30 (x=480), at y=32.
         state=1; difficulty=0; x=480; y=38;
         #10 if (u_renderer.char_addr!=7'h44 || !u_renderer.panel_on) $display("FAIL pause HUD D");
@@ -59,15 +59,15 @@ module tb_render;
         #10 if (u_renderer.char_addr!=7'h47) $display("FAIL game 2 rank title");
         state=3; terrain=2; x=20; y=420; object_on=1;
         row_pixel=14; object_pixel=1; lane_style=4'b1000;
-        art_kind=1; #1 if (art!==12'h154) $display("FAIL sprite 1");
-        art_kind=2; #1 if (art!==12'hFD3) $display("FAIL sprite 2");
-        art_kind=3; #1 if (art!==12'h4BF) $display("FAIL sprite 3");
-        art_kind=4; #1 if (art!==12'h643) $display("FAIL sprite 4");
+        art_kind=1; #1 if (art!==12'h264) $display("FAIL sprite 1");
+        art_kind=2; #1 if (art!==12'hC71) $display("FAIL sprite 2");
+        art_kind=3; #1 if (art!==12'h247) $display("FAIL sprite 3");
+        art_kind=4; #1 if (art!==12'h854) $display("FAIL sprite 4");
         // Same carriage column, roof above the rail row and wheels at its foot.
-        train_time=226; roof=1; rail_x=279; rail_y=22;
-        #1 if (rail_rgb!==12'h677) $display("FAIL raised train roof");
-        roof=0; rail_x=307; rail_y=18;
-        #1 if (rail_rgb!==12'h555) $display("FAIL train wheel");
+        train_time=226; roof=1; rail_x=283; rail_y=26;
+        #1 if (rail_rgb!==12'hCCA) $display("FAIL raised train roof");
+        roof=0; rail_x=305; rail_y=16;
+        #1 if (rail_rgb!==12'h334) $display("FAIL train wheel");
         train_time=179;
         #1 if (rail_rgb!==0) $display("FAIL train before arrival");
         train_time=276;

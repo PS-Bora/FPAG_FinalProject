@@ -1,3 +1,7 @@
+V14 — Zybo Z7-20 VGA 출력과 양방향 차량
+보드 실행 파일과 한글 안내는 deliverables/v14/Crossy_Road_V14_board.zip에 있다. 재생성용 소스 ZIP과 빌드 안내는 같은 폴더에 있다.
+양방향 도로를 표시한 시뮬레이션 VGA 캡처는 docs/v14_game.png, 검증 결과는 PROJECT_STATUS.md의 V14 절을 참고한다.
+
 V9 — Zybo Z7-20
 현재 프로젝트는 C:/FPGA/Crossy_V9/project/v9.xpr이며, 소스 기준은 루트 rtl/ 전체(traffic_step.v 포함)이다.
 순위 화면은 게임 선택에서 7, 길건너 친구들의 모드별 순위는 1 일반 / 2 쉬움 / 3 보통 / 4 어려움 / 5 스마트로 선택한다.

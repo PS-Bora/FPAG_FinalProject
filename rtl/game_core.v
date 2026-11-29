@@ -4,6 +4,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot);
     output [11:0] sprite;
     output [9:0] sprite_foot;
+    parameter PIPE=0;
     parameter SCROLL_FRAMES = 384; // 자동 스크롤 한 행에 걸리는 프레임
     parameter HOME=3'd0, PLAY=3'd1, PAUSE=3'd2, OVER=3'd3, MENU=3'd4, RANK=3'd5, MODE=3'd6;
     parameter CPU_MOVE_FRAMES=8;
@@ -310,17 +311,20 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign near_row=render_row+1'b1;
     wire [11:0] far_pixel,near_pixel;
     wire [9:0] far_depth,near_depth;
-    scenery_lane u_far(x,map_y[4:0],1'b0,view_kind[render_row],
+    scenery_lane #(.PIPE(PIPE)) u_far(x,map_y[4:0],1'b0,view_kind[render_row],
         (render_row>=16 && view_kind[render_row]==GRASS && view_mask[render_row]==0) ?
         (render_row[0] ? 32'h00044082 : 32'h00012208) : view_mask[render_row],
-        view_blue[render_row],view_offset[render_row],view_dir[render_row],view_train[render_row],far_pixel,far_depth);
-    scenery_lane u_near(x,map_y[4:0],1'b1,view_kind[near_row],
+        view_blue[render_row],view_offset[render_row],view_dir[render_row],view_train[render_row],far_pixel,far_depth,clk);
+    scenery_lane #(.PIPE(PIPE)) u_near(x,map_y[4:0],1'b1,view_kind[near_row],
         (near_row>=16 && view_kind[near_row]==GRASS && view_mask[near_row]==0) ?
         (near_row[0] ? 32'h00044082 : 32'h00012208) : view_mask[near_row],
-        view_blue[near_row],view_offset[near_row],view_dir[near_row],view_train[near_row],near_pixel,near_depth);
-    assign sprite=(y[11] || map_y>=1088) ? 0 :
-                  (near_row<34 && near_pixel!=0) ? near_pixel : far_pixel;
-    assign sprite_foot=(near_row<34 && near_pixel!=0) ? near_depth : far_depth;
+        view_blue[near_row],view_offset[near_row],view_dir[near_row],view_train[near_row],near_pixel,near_depth,clk);
+    wire [1:0] bounds_1,bounds_2;
+    pixel_stage #(.WIDTH(2),.PIPE(PIPE)) u_bounds_1(clk,{(y[11] || map_y>=1088),(near_row<34)},bounds_1);
+    pixel_stage #(.WIDTH(2),.PIPE(PIPE)) u_bounds_2(clk,bounds_1,bounds_2);
+    assign sprite=bounds_2[1] ? 0 :
+                  (bounds_2[0] && near_pixel!=0) ? near_pixel : far_pixel;
+    assign sprite_foot=(bounds_2[0] && near_pixel!=0) ? near_depth : far_depth;
     wire incoming;
     wire [2:0] preview_kind;
     assign incoming=y[11];

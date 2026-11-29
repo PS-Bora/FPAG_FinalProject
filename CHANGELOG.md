@@ -76,3 +76,13 @@ docs/v12_game.png는 일반 모드 9행과 열차 타이머 226을 지정해 XSi
 일반 모드 9행·열차 타이머 226에서 캡처한 docs/v13_train.png와 V12 동일 장면을 비교했다. 변경된 픽셀 2,993개는 모두 x=309~424, y=186~260 안에 있다. XSim에서 렌더링·V9·게임·CPU·진행·순위·스마트·교통 검사 8종 실행 및 실패 메시지 부재를 확인했다. sim/tb_render.v는 객차 지붕·바퀴와 진입 전·퇴장 후 투명 픽셀도 검사한다.
 
 Vivado 2020.2에서 xc7z020clg400-1 합성·배치·배선·비트스트림 생성을 완료했다. 내부 WNS +6.477ns, WHS +0.067ns, TNS/THS 0ns. LUT 20,935개, 레지스터 4,564개. 기존 핀 버퍼·PS7 경고 및 외부 핀 지연 미지정이 남아 있다. 실물 보드 구동은 미확인이다. 보고서는 docs/FPGA_Report/v13/, 비트스트림 및 실행 안내 ZIP과 재빌드 소스 ZIP은 deliverables/v13/에 있다. 비트스트림 SHA-256은 EFAC6272FD153013C70D1C69F1F88AB5879F2FD051EED14C993B98AE77E58529이다.
+
+## 2026-11-30 V14 VGA 출력 깨짐과 양방향 차량
+
+사용자의 V13 실물 사진에서 움직이는 물체 주변의 깨짐과 밝게 뜨는 색을 확인했다. V13은 투영한 차량을 ROM의 가로 주소만 반대로 읽었고, 긴 조합 회로의 RGB와 블랭킹 선택 결과가 VGA 핀에 직접 연결돼 있었다. 사진으로 전기적 원인을 확정할 수는 없다.
+
+- rtl/scenery_lane.v는 차량 종류와 진행 방향으로 서로 다른 버스·승용차 그림을 선택한다. 두 방향 모두 같은 레일 좌표계에서 차량 길이 방향 주소를 순서대로 읽는다. rtl/scenery_rom.v, rtl/valley_art.v의 그림은 scripts/make_v14_art.py로 다시 만들 수 있다. 참고 이미지에 맞춰 버스·승용차·통나무·수관·객차를 단순한 색면으로 그렸다. rtl/vga_renderer.v는 잔디와 물의 밝기를 낮추고 개구리밥과 물 사이의 색 차이를 유지한다.
+- rtl/graph_mod.v, rtl/game_core.v, rtl/scenery_lane.v, rtl/pixel_stage.v에서 월드 좌표, 행 데이터, ROM 주소를 차례로 레지스터에 저장한다. rtl/top_zybo.v에서 색과 블랭킹을 맞춘 뒤 RGB·수평·수직 동기를 같은 픽셀 클럭에 출력한다. 보드 top은 PIPE=1이며 조합 기준 모델과 기존 단위 검사에서는 PIPE=0을 사용한다.
+- sim/tb_v14_cars.v에서 32칸 도로의 마지막·첫 칸에 걸친 버스, 빈 칸, 승용차를 양방향 16,384개 샘플로 검사했다. sim/tb_v14_scan.v는 Clocking Wizard 모델과 보드 top을 사용해 800×524 전체 주사에서 기준 RGB·동기를 대조한다. 기본 방향과 10행의 방향을 뒤집은 장면 각각 419,200클럭, 307,200 유효 픽셀, 불일치 0개였다. docs/v14_game.png는 양방향 차량 장면에서 top 출력으로 캡처했다.
+- XSim에서 위 2개 및 기존 tb_render, tb_v9, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_traffic, tb_vga_boundary를 실행했다. 실패 메시지는 없었다. 새 RTL·테스트벤치 금지 문법을 검사했다.
+- Zybo Z7-20 / Vivado 2020.2, 배선 후 WNS +7.085ns, WHS +0.041ns, TNS·THS 0ns, setup·hold 실패 0/9,236개. LUT 18,513개(34.80%), 레지스터 4,986개(4.69%). 보고서는 docs/FPGA_Report/v14/, 보드용 및 재빌드용 ZIP은 deliverables/v14/에 있다. 기존 클럭 중복·키패드 버퍼·PS7 경고와 외부 핀 지연 미지정이 남아 있다. V14의 아날로그 VGA 선명도와 색감은 같은 실물 모니터에서 확인해야 한다.

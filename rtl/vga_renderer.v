@@ -69,9 +69,9 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     always @(*) begin
         case (terrain)
             0: begin
-                rgb=(world_x[5]^lane_style[3]) ? 12'h9C6 : 12'h8B6;
-                if (grid_line) rgb=12'h8A6;
-                if (object_pixel==6 && row_pixel==10) rgb=12'hAD7;
+                rgb=(world_x[5]^lane_style[3]) ? 12'h795 : 12'h684;
+                if (grid_line) rgb=12'h674;
+                if (object_pixel==6 && row_pixel==10) rgb=12'h896;
             end
             1: begin
                 rgb=grid_line ? 12'h455 : 12'h445;
@@ -79,9 +79,9 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                 if (row_pixel==16 && world_x[5:3]==2) rgb=12'hBB9;
             end
             2: begin
-                rgb=grid_line ? 12'h59B : 12'h49A;
+                rgb=grid_line ? 12'h379 : 12'h368;
                 if ((row_pixel==8 && world_x[4:2]==2) ||
-                    (row_pixel==22 && world_x[5:2]==7)) rgb=12'h8CD;
+                    (row_pixel==22 && world_x[5:2]==7)) rgb=12'h69A;
             end
             3: begin
                 rgb=grid_line ? 12'h565 : 12'h555;
@@ -97,9 +97,9 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                 end
             end
             4: begin
-                rgb=12'h27C;
-                if (row_pixel==2 || row_pixel==29) rgb=12'h49E;
-                if (grid_line) rgb=12'h28C;
+                rgb=12'h257;
+                if (row_pixel==2 || row_pixel==29) rgb=12'h479;
+                if (grid_line) rgb=12'h267;
                 if (object_on && (
                     (object_pixel>=4 && object_pixel<=16 && row_pixel>=6 && row_pixel<=15 &&
                     (object_pixel>=7 && object_pixel<=13 || row_pixel>=9 && row_pixel<=12)) ||
@@ -107,15 +107,15 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                     (object_pixel>=20 && object_pixel<=26 || row_pixel>=15 && row_pixel<=19)) ||
                     (object_pixel>=6 && object_pixel<=15 && row_pixel>=20 && row_pixel<=27 &&
                     (object_pixel>=9 && object_pixel<=12 || row_pixel>=22 && row_pixel<=25)))) begin
-                    rgb=12'h6E4;
-                    if (row_pixel==12 || row_pixel==19 || row_pixel==25) rgb=12'h4A5;
+                    rgb=12'h5B3;
+                    if (row_pixel==12 || row_pixel==19 || row_pixel==25) rgb=12'h384;
                 end
             end
             default: rgb=0;
         endcase
         if (sprite!=0) rgb=sprite;
         if (!land_visible && extended_land && sprite==0 && terrain==0)
-            rgb=(world_x[5]^lane_style[3]) ? 12'h8B6 : 12'h7A5;
+            rgb=(world_x[5]^lane_style[3]) ? 12'h684 : 12'h573;
         else if (!land_visible && !extended_land) begin
             rgb=12'hADE;
         end
