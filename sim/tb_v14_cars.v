@@ -10,7 +10,7 @@ module tb_v14_cars;
     wire [11:0] actual,expected_art;
     wire [9:0] foot;
     scenery_lane u_lane(scan_x,line[4:0],!line[5],3'd1,32'h80000001,
-        32'h00000004,10'd212,!leftward,9'd0,actual,foot,clk);
+        32'h00000004,10'd212,!leftward,9'd0,actual,foot,clk,);
     wire [2:0] kind;
     assign kind=(col<64) ? (leftward ? 5 : 2) : (leftward ? 6 : 3);
     scenery_rom u_expected(kind,col<64 ? col[5:0] : {1'b0,col[4:0]},line,expected_art);

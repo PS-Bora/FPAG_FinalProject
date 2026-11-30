@@ -2,6 +2,7 @@
 module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
     train_active,train_pos,scroll_px,scroll_step,target_x,target_y,penalty,
     result_x,safe,cost);
+    parameter SIGNAL_COL=10;
     input [9:0] x,target_x,offset;
     input [3:0] y,old_y,target_y;
     input legal,dir,train_active;
@@ -44,7 +45,8 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
             0: if (mask[l[9:5]] || mask[r[9:5]]) safe=0;
             1: if (cars[cl[9:5]] || cars[cr[9:5]]) safe=0;
             2,4: if (!mask[cl[9:5]] || !mask[cr[9:5]]) safe=0;
-            3: if (train_active && r+11'd128>=train_pos && l+11'd128<train_pos+11'd128) safe=0;
+            3: if (l[9:5]==SIGNAL_COL || r[9:5]==SIGNAL_COL ||
+                   (train_active && r+11'd128>=train_pos && l+11'd128<train_pos+11'd128)) safe=0;
             default: safe=0;
         endcase
         // 8프레임 동안 자동차가 이동할 범위도 미리 검사한다.

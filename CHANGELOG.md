@@ -86,3 +86,11 @@ Vivado 2020.2에서 xc7z020clg400-1 합성·배치·배선·비트스트림 생�
 - sim/tb_v14_cars.v에서 32칸 도로의 마지막·첫 칸에 걸친 버스, 빈 칸, 승용차를 양방향 16,384개 샘플로 검사했다. sim/tb_v14_scan.v는 Clocking Wizard 모델과 보드 top을 사용해 800×524 전체 주사에서 기준 RGB·동기를 대조한다. 기본 방향과 10행의 방향을 뒤집은 장면 각각 419,200클럭, 307,200 유효 픽셀, 불일치 0개였다. docs/v14_game.png는 양방향 차량 장면에서 top 출력으로 캡처했다.
 - XSim에서 위 2개 및 기존 tb_render, tb_v9, tb_game, tb_cpu, tb_progress, tb_rank, tb_smart, tb_traffic, tb_vga_boundary를 실행했다. 실패 메시지는 없었다. 새 RTL·테스트벤치 금지 문법을 검사했다.
 - Zybo Z7-20 / Vivado 2020.2, 배선 후 WNS +7.085ns, WHS +0.041ns, TNS·THS 0ns, setup·hold 실패 0/9,236개. LUT 18,513개(34.80%), 레지스터 4,986개(4.69%). 보고서는 docs/FPGA_Report/v14/, 보드용 및 재빌드용 ZIP은 deliverables/v14/에 있다. 기존 클럭 중복·키패드 버퍼·PS7 경고와 외부 핀 지연 미지정이 남아 있다. V14의 아날로그 VGA 선명도와 색감은 같은 실물 모니터에서 확인해야 한다.
+
+## 2026-11-30 V15 점선 바닥, 통나무 탑승과 철도 신호등
+
+- rtl/vga_renderer.v에서 초원 칸의 교대 명암을 단색 684(RGB444)로 바꾸고 기존 1점·2픽셀 간격의 경계를 남겼다. rtl/graph_mod.v가 퇴장 범위와 첫 3월드픽셀을 지면 데이터와 같은 단계로 전달한다. 뒤쪽은 지형·물체를 함께 절반 밝기로 그리고 끝선은 243으로 표시한다.
+- scripts/make_v14_art.py의 통나무 끝면을 ROM 좌표 기준 10×17에서 15×29로 키웠다. rtl/scenery_rom.v를 재생성했다. 통나무 길이와 운반·충돌 마스크는 동일하다. rtl/scenery_lane.v에서 나오는 발판 표시를 rtl/game_core.v에서 실제 선택된 스프라이트에 맞춰 전달해 닭의 몸과 발이 발판 위에 온전히 그려진다.
+- 철도 신호등은 각 철도 행의 0 기준 10열(월드 x=320~351)에 세운다. rtl/scenery_lane.v가 받침·기둥·적녹등을 그리고 불투명한 기차 픽셀을 우선한다. 기존 열차 타이머 120~275 구간을 적색으로 표시한다. rtl/game_core.v에서 사람의 목적지 몸 너비가 신호등 칸에 걸리면 위치와 거리를 되돌린다. rtl/cpu_candidate.v도 같은 열을 막아 술래와 Smart 후보에 적용한다.
+- sim/tb_progress.v에서 정면·옆 진입 차단, CPU 차단과 옆 칸 통과를 검사했다. sim/tb_render.v에서 직립 신호등의 적녹 전환, 열차 통과, 통나무 위 머리와 발, 땅의 점선과 퇴장 영역 음영을 검사했다. 최종 XSim 11종 완료. sim/tb_v14_scan.v의 기본·RIDING 장면은 각각 419,200클럭, 유효 픽셀 307,200개에서 비교 불일치 0건이었다. docs/v15_game.png와 docs/v15_riding.png는 보드 top의 RGB 출력 캡처다.
+- Vivado 2020.2, xc7z020clg400-1 배선 후 WNS +4.613ns, WHS +0.072ns, TNS·THS 0ns, setup·hold 실패 각각 0/9,255. LUT 19,040개(35.79%), 레지스터 5,005개(4.70%). 비트스트림 생성 및 ZIP 원본 일치 확인. 보고서는 docs/FPGA_Report/v15/, 실행 파일은 deliverables/v15/에 있다. 기존 클럭 중복·키패드 버퍼·PS7 경고가 남아 있으며 V15 실물 보드 검증은 미실행이다.

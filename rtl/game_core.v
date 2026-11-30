@@ -1,7 +1,9 @@
 // Crossy Road V5 - Smart Mode. 모든 행의 회로를 직접 전개 (반복문 없음).
 module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,
-    row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot);
+    row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot,sprite_log);
+    output sprite_log;
+    parameter SIGNAL_COL=10;
     output [11:0] sprite;
     output [9:0] sprite_foot;
     parameter PIPE=0;
@@ -311,19 +313,21 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign near_row=render_row+1'b1;
     wire [11:0] far_pixel,near_pixel;
     wire [9:0] far_depth,near_depth;
-    scenery_lane #(.PIPE(PIPE)) u_far(x,map_y[4:0],1'b0,view_kind[render_row],
+    wire far_log,near_log;
+    scenery_lane #(.PIPE(PIPE),.SIGNAL_COL(SIGNAL_COL)) u_far(x,map_y[4:0],1'b0,view_kind[render_row],
         (render_row>=16 && view_kind[render_row]==GRASS && view_mask[render_row]==0) ?
         (render_row[0] ? 32'h00044082 : 32'h00012208) : view_mask[render_row],
-        view_blue[render_row],view_offset[render_row],view_dir[render_row],view_train[render_row],far_pixel,far_depth,clk);
-    scenery_lane #(.PIPE(PIPE)) u_near(x,map_y[4:0],1'b1,view_kind[near_row],
+        view_blue[render_row],view_offset[render_row],view_dir[render_row],view_train[render_row],far_pixel,far_depth,clk,far_log);
+    scenery_lane #(.PIPE(PIPE),.SIGNAL_COL(SIGNAL_COL)) u_near(x,map_y[4:0],1'b1,view_kind[near_row],
         (near_row>=16 && view_kind[near_row]==GRASS && view_mask[near_row]==0) ?
         (near_row[0] ? 32'h00044082 : 32'h00012208) : view_mask[near_row],
-        view_blue[near_row],view_offset[near_row],view_dir[near_row],view_train[near_row],near_pixel,near_depth,clk);
+        view_blue[near_row],view_offset[near_row],view_dir[near_row],view_train[near_row],near_pixel,near_depth,clk,near_log);
     wire [1:0] bounds_1,bounds_2;
     pixel_stage #(.WIDTH(2),.PIPE(PIPE)) u_bounds_1(clk,{(y[11] || map_y>=1088),(near_row<34)},bounds_1);
     pixel_stage #(.WIDTH(2),.PIPE(PIPE)) u_bounds_2(clk,bounds_1,bounds_2);
     assign sprite=bounds_2[1] ? 0 :
                   (bounds_2[0] && near_pixel!=0) ? near_pixel : far_pixel;
+    assign sprite_log=(bounds_2[0] && near_pixel!=0) ? near_log : far_log;
     assign sprite_foot=(bounds_2[0] && near_pixel!=0) ? near_depth : far_depth;
     wire incoming;
     wire [2:0] preview_kind;
@@ -513,7 +517,8 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         if (move_y!=player_y && (kind[player_y]==RIVER || kind[move_y]==LEAF))
             move_x={move_x[9:5],5'b10000};
         tree_l=move_x-10; tree_r=move_x+9; tree_mask=mask[move_y];
-        if (kind[move_y]==GRASS && (tree_mask[tree_l[9:5]] || tree_mask[tree_r[9:5]])) begin
+        if ((kind[move_y]==GRASS && (tree_mask[tree_l[9:5]] || tree_mask[tree_r[9:5]])) ||
+            (kind[move_y]==RAIL && (tree_l[9:5]==SIGNAL_COL || tree_r[9:5]==SIGNAL_COL))) begin
             move_x=player_x; move_y=player_y; move_distance=distance;
         end
         final_x=move_x; carry_out=0;
@@ -832,7 +837,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [11:0] cost_wait;
     assign cand_wait_x=ai_x;
     assign cand_wait_y=ai_y;
-    cpu_candidate u_cpu_wait(cand_wait_x,cand_wait_y,ai_y,(1'b1),
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_cpu_wait(cand_wait_x,cand_wait_y,ai_y,(1'b1),
         kind[cand_wait_y],mask[cand_wait_y],blue_mask[cand_wait_y],next_offset[cand_wait_y],
         direction[cand_wait_y],speed[cand_wait_y],(departing_valid && cand_wait_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && cand_wait_y==15 ? frozen_train_pos : next_train_pos),
@@ -846,7 +851,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign vertical_x=(kind[ai_y]==RIVER) ? {ai_x[9:5],5'b10000} : ai_x;
     assign cand_up_x=vertical_x;
     assign cand_up_y=ai_y-1'b1;
-    cpu_candidate u_cpu_up(cand_up_x,cand_up_y,ai_y,(ai_y>1),
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_cpu_up(cand_up_x,cand_up_y,ai_y,(ai_y>1),
         kind[cand_up_y],mask[cand_up_y],blue_mask[cand_up_y],next_offset[cand_up_y],
         direction[cand_up_y],speed[cand_up_y],(departing_valid && cand_up_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && cand_up_y==15 ? frozen_train_pos : next_train_pos),
@@ -858,7 +863,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [11:0] cost_down;
     assign cand_down_x=vertical_x;
     assign cand_down_y=ai_y+1'b1;
-    cpu_candidate u_cpu_down(cand_down_x,cand_down_y,ai_y,(ai_y<15),
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_cpu_down(cand_down_x,cand_down_y,ai_y,(ai_y<15),
         kind[cand_down_y],mask[cand_down_y],blue_mask[cand_down_y],next_offset[cand_down_y],
         direction[cand_down_y],speed[cand_down_y],(departing_valid && cand_down_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && cand_down_y==15 ? frozen_train_pos : next_train_pos),
@@ -870,7 +875,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [11:0] cost_left;
     assign cand_left_x=ai_x-10'd32;
     assign cand_left_y=ai_y;
-    cpu_candidate u_cpu_left(cand_left_x,cand_left_y,ai_y,(ai_x>=42),
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_cpu_left(cand_left_x,cand_left_y,ai_y,(ai_x>=42),
         kind[cand_left_y],mask[cand_left_y],blue_mask[cand_left_y],next_offset[cand_left_y],
         direction[cand_left_y],speed[cand_left_y],(departing_valid && cand_left_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && cand_left_y==15 ? frozen_train_pos : next_train_pos),
@@ -882,7 +887,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     wire [11:0] cost_right;
     assign cand_right_x=ai_x+10'd32;
     assign cand_right_y=ai_y;
-    cpu_candidate u_cpu_right(cand_right_x,cand_right_y,ai_y,(ai_x<=598),
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_cpu_right(cand_right_x,cand_right_y,ai_y,(ai_x<=598),
         kind[cand_right_y],mask[cand_right_y],blue_mask[cand_right_y],next_offset[cand_right_y],
         direction[cand_right_y],speed[cand_right_y],(departing_valid && cand_right_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && cand_right_y==15 ? frozen_train_pos : next_train_pos),
@@ -896,12 +901,12 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign probe_y=(ai_y>ai_target_y) ? ai_y-1'b1 : ai_y+1'b1;
     assign probe_legal=(ai_y>ai_target_y && ai_y>1) || (ai_y<ai_target_y && ai_y<15);
     assign direct_safe=(ai_y>ai_target_y) ? safe_up : safe_down;
-    cpu_candidate u_probe_left(out_left_x,probe_y,ai_y,probe_legal,
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_probe_left(out_left_x,probe_y,ai_y,probe_legal,
         kind[probe_y],mask[probe_y],blue_mask[probe_y],next_offset[probe_y],
         direction[probe_y],speed[probe_y],(departing_valid && probe_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && probe_y==15 ? frozen_train_pos : next_train_pos),
         scroll_px,ai_scroll_step,ai_target_x,ai_target_y,12'd0,probe_left_x,probe_left_safe,probe_left_cost);
-    cpu_candidate u_probe_right(out_right_x,probe_y,ai_y,probe_legal,
+    cpu_candidate #(.SIGNAL_COL(SIGNAL_COL)) u_probe_right(out_right_x,probe_y,ai_y,probe_legal,
         kind[probe_y],mask[probe_y],blue_mask[probe_y],next_offset[probe_y],
         direction[probe_y],speed[probe_y],(departing_valid && probe_y==15 ? frozen_train_active : next_train_active),
         (departing_valid && probe_y==15 ? frozen_train_pos : next_train_pos),

@@ -2,6 +2,7 @@
 // Compare the physical VGA outputs, including both syncs and blanking,
 // with the same pixel before the four register stages.
 module tb_v14_scan;
+    parameter RIDING=0;
     reg clk_board,rst;
     wire [7:0] key_io;
     wire [3:0] r,g,b,led;
@@ -24,9 +25,9 @@ module tb_v14_scan;
         clk_board=0; rst=1; errors=0; pixels=0; clocks=0; capturing=0;
         fd=$fopen("v14_frame.hex","w");
         force u_top.u_graph.u_game.state=1; force u_reference.u_game.state=1;
-        force u_top.u_graph.u_game.player_y=9; force u_reference.u_game.player_y=9;
+        force u_top.u_graph.u_game.player_y=(RIDING ? 3 : 9); force u_reference.u_game.player_y=(RIDING ? 3 : 9);
         force u_top.u_graph.u_game.started=1; force u_reference.u_game.started=1;
-        force u_top.u_graph.u_game.train_count=226; force u_reference.u_game.train_count=226;
+        force u_top.u_graph.u_game.train_count=(RIDING ? 226 : 140); force u_reference.u_game.train_count=(RIDING ? 226 : 140);
         #1000 rst=0;
         @(negedge u_top.rst);
         // Exercise a leftward road (10) and a rightward road (1) in this frame.

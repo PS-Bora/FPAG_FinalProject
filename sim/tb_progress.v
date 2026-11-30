@@ -12,7 +12,7 @@ module tb_progress;
     wire [4:0] row_pixel,object_pixel;
     game_core u_game(clk,rst,frame_tick,key,command,x,{2'b0,y},state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
-        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,,,);
+        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,,,,);
     always #20 clk=~clk;
     initial begin
         clk=0; rst=1; frame_tick=0; key=0; command=0; x=0; y=0;
@@ -96,6 +96,18 @@ module tb_progress;
         #40 frame_tick=0; command=0;
         #161;
         if (player_y!==7 || player_x!==304 || state!==1) $display("FAIL log dismount center");
+        // The signal blocks a walking body, even with no active train.
+        u_game.player_y=9; u_game.player_x=336; u_game.train_count=0;
+        u_game.kind[8]=3; u_game.frame_command=5'h18;
+        #1 if (u_game.move_y!==9 || u_game.move_distance!==u_game.distance)
+            $display("FAIL player entered signal");
+        u_game.cpu_y=9; u_game.cpu_x=336;
+        #1 if (u_game.safe_up!==0) $display("FAIL CPU entered signal");
+        u_game.player_x=304; u_game.cpu_x=304;
+        #1 if (u_game.move_y!==8 || u_game.safe_up!==1)
+            $display("FAIL empty rail next to signal");
+        u_game.player_y=8; u_game.frame_command=5'h1E;
+        #1 if (u_game.move_x!==304) $display("FAIL sideways into signal");
         $display("tb_progress complete: check FAIL messages");
         $finish;
     end

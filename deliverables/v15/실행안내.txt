@@ -1,0 +1,17 @@
+Crossy Road V15 / Zybo Z7-20 / xc7z020clg400-1
+
+보드 실행
+1. 보드에 기존 VGA 모니터와 키패드, 전원, USB JTAG 케이블을 연결합니다.
+2. Vivado Hardware Manager > Open Target > Auto Connect에서 xc7z020을 선택합니다.
+3. Program Device에서 Crossy_Road_V15_Zybo_Z7_20.bit를 선택합니다.
+4. 홈에서 키패드 8로 일반 모드를 시작합니다. 8은 앞으로, F는 뒤로, 0/E는 좌우입니다.
+
+화면 비교
+강에서 통나무에 올라 발과 몸이 보이는지 확인합니다. 철도 중앙의 신호등 칸은 막혀 있고 양옆 칸으로 건널 수 있습니다. 어두워지는 경계는 플레이 영역의 뒤쪽 끝입니다.
+D로 일시정지하면 차량 가장자리를 살펴볼 수 있고 B로 재개합니다.
+
+소스 재빌드
+소스 ZIP을 새 영문 경로에 푼 뒤 Vivado 2020.2 Command Prompt에서 다음을 실행합니다.
+vivado -mode batch -source build.tcl
+생성된 보드 파일은 project/v15.runs/impl_1/top.bit입니다.
+

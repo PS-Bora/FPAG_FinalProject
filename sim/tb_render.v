@@ -12,8 +12,10 @@ module tb_render;
     reg [15:0] rank_score;
     reg [3:0] lift,lane_style;
     wire [11:0] rgb;
+    reg land,extended,retired,edge_on;
+    reg platform; reg [11:0] test_sprite;
     vga_renderer u_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,1'b1,lift,{2'b0,x},lane_style,1'b0,12'd0,10'd0);
+        row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land,lift,{2'b0,x},lane_style,extended,test_sprite,10'd40,platform,retired,edge_on);
     reg [2:0] art_kind;
     wire [11:0] art;
     scenery_rom u_art(art_kind,6'd16,6'd40,art);
@@ -24,20 +26,19 @@ module tb_render;
     wire [11:0] rail_rgb;
     wire [9:0] rail_foot;
     scenery_lane u_rail(rail_x,rail_y,roof,3'd3,32'd0,32'd0,10'd0,1'b0,
-        train_time,rail_rgb,rail_foot,1'b0);
+        train_time,rail_rgb,rail_foot,1'b0,);
     initial begin
+        land=1; extended=0; retired=0; edge_on=0; platform=0; test_sprite=0;
         lane_style=4'b1111; lift=0; rank_game=0; cpu_visible=0; caught=0; cpu_x=300; cpu_top=192;
         x=100; y=200; player_x=336; player_top=448;
         state=1; difficulty=0; terrain=1; object_on=1; small_car_on=0; warning_on=0;
         started=1; rank_valid=0; row_pixel=20; object_pixel=10;
         dig3=0; dig2=0; dig1=0; dig0=0; rank_index=0; rank_score=0;
         #10 if (rgb!=12'h445) $display("FAIL road");
-        terrain=3; object_on=0; small_car_on=0; x=320; row_pixel=8; warning_on=1;
-        #10 if (rgb!=12'hF22) $display("FAIL red signal");
-        x=100;
-        #10 if (rgb==12'hF22) $display("FAIL whole row red");
-        x=320; row_pixel=19; warning_on=0;
-        #10 if (rgb!=12'h2F3) $display("FAIL green signal");
+        roof=1; rail_y=10; rail_x=298; train_time=125;
+        #1 if (rail_rgb!==12'hF32) $display("FAIL raised red signal");
+        rail_y=18; rail_x=306; train_time=0;
+        #1 if (rail_rgb!==12'h3E5) $display("FAIL raised green signal");
         terrain=4; x=100; object_on=1; row_pixel=10;
         #10 if (rgb!=12'h5B3) $display("FAIL leaf");
         // HUD D: PAUSE begins at column 30 (x=480), at y=32.
@@ -72,6 +73,30 @@ module tb_render;
         #1 if (rail_rgb!==0) $display("FAIL train before arrival");
         train_time=276;
         #1 if (rail_rgb!==0) $display("FAIL train after departure");
+        // The head and both feet stay above a platform; upright scenery can occlude them.
+        state=1; difficulty=0; player_x=300; player_top=190; cpu_visible=0;
+        test_sprite=12'h854; platform=1; x=300; y=202;
+        #1 if (rgb!==12'hFFF) $display("FAIL log through player head");
+        x=305; y=214;
+        #1 if (rgb!==12'hF92) $display("FAIL log through player foot");
+        platform=0;
+        #1 if (rgb!==12'h854) $display("FAIL upright scenery depth");
+        // Train crosses the lit post at col 336 (front=368, train column=96).
+        roof=0; rail_y=16; rail_x=336; train_time=226;
+        #1 if (rail_rgb!==u_rail.train_rgb || rail_rgb===0) $display("FAIL train crossing post");
+        // Uniform neighbouring grass tiles, one dot and a two-pixel gap.
+        test_sprite=0; player_x=500; x=33; y=250; terrain=0;
+        row_pixel=0; object_pixel=1;
+        #1 if (rgb!==12'h674) $display("FAIL grass dot");
+        x=34; #1 if (rgb!==12'h684) $display("FAIL dot gap");
+        x=35; lane_style[3]=!lane_style[3];
+        #1 if (rgb!==12'h684) $display("FAIL alternating grass");
+        land=0; extended=1; retired=1;
+        #1 if (rgb!==12'h342) $display("FAIL retired grass");
+        test_sprite=12'hA86;
+        #1 if (rgb!==12'h543) $display("FAIL retired object");
+        edge_on=1;
+        #1 if (rgb!==12'h243) $display("FAIL exit boundary");
         $display("tb_render complete: check FAIL messages");
         $finish;
     end

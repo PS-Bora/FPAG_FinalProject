@@ -1,5 +1,6 @@
 module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,small_car_on,warning_on,
-    row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land_visible,lift,world_x,lane_style,extended_land,sprite,sprite_foot);
+    row_pixel,object_pixel,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_visible,cpu_x,cpu_top,caught,land_visible,lift,world_x,lane_style,extended_land,sprite,sprite_foot,sprite_log,retired,exit_edge);
+    input sprite_log,retired,exit_edge;
     input [11:0] sprite;
     input [9:0] sprite_foot;
     input [9:0] x,y,player_x,player_top;
@@ -19,7 +20,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     input [11:0] world_x;
     wire tree_face;
     wire [11:0] tree_depth;
-    assign tree_face=(sprite!=0);
+    assign tree_face=(sprite!=0 && !sprite_log);
     assign tree_depth=({y,2'b0}+{ {2{sprite_foot[9]}},sprite_foot}*3) & 12'hFFF;
     wire cpu_on;
     wire [9:0] cpu_py;
@@ -69,9 +70,9 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     always @(*) begin
         case (terrain)
             0: begin
-                rgb=(world_x[5]^lane_style[3]) ? 12'h795 : 12'h684;
+                rgb=12'h684;
                 if (grid_line) rgb=12'h674;
-                if (object_pixel==6 && row_pixel==10) rgb=12'h896;
+
             end
             1: begin
                 rgb=grid_line ? 12'h455 : 12'h445;
@@ -87,14 +88,6 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
                 rgb=grid_line ? 12'h565 : 12'h555;
                 if (world_x[3:0]<3) rgb=12'h864;
                 if (row_pixel==5 || row_pixel==26) rgb=12'hBBB;
-                // 중앙의 작은 철도 신호등. 배경 행은 붉게 변하지 않음.
-                if (world_x>=314 && world_x<326 && row_pixel>=2 && row_pixel<29) begin
-                    rgb=12'h222;
-                    if (world_x>=317 && world_x<323 && row_pixel>=5 && row_pixel<12)
-                        rgb=warning_on ? 12'hF22 : 12'h511;
-                    if (world_x>=317 && world_x<323 && row_pixel>=16 && row_pixel<23)
-                        rgb=warning_on ? 12'h151 : 12'h2F3;
-                end
             end
             4: begin
                 rgb=12'h257;
@@ -114,11 +107,10 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             default: rgb=0;
         endcase
         if (sprite!=0) rgb=sprite;
-        if (!land_visible && extended_land && sprite==0 && terrain==0)
-            rgb=(world_x[5]^lane_style[3]) ? 12'h684 : 12'h573;
-        else if (!land_visible && !extended_land) begin
-            rgb=12'hADE;
-        end
+        if (extended_land && retired) begin
+            rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
+            if (exit_edge) rgb=12'h243;
+        end else if (!land_visible && !extended_land) rgb=12'hADE;
         // Both banks are world-space lines parallel to the direction of travel.
         if (world_x[11]) begin
             rgb=sky_pixel;

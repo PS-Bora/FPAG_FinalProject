@@ -1,3 +1,7 @@
+V15 — Zybo Z7-20
+보드용 비트스트림과 한글 실행 안내는 deliverables/v15/Crossy_Road_V15_board.zip, 재빌드용 전체 소스는 같은 폴더의 Crossy_Road_V15_source.zip이다.
+철도 중앙의 직립 신호등은 보행을 막는다. 뒤쪽 짙은 초록 경계 너머는 퇴장 영역이다. docs/v15_game.png와 docs/v15_riding.png는 VGA 출력 시뮬레이션이다.
+
 V14 — Zybo Z7-20 VGA 출력과 양방향 차량
 보드 실행 파일과 한글 안내는 deliverables/v14/Crossy_Road_V14_board.zip에 있다. 재생성용 소스 ZIP과 빌드 안내는 같은 폴더에 있다.
 양방향 도로를 표시한 시뮬레이션 VGA 캡처는 docs/v14_game.png, 검증 결과는 PROJECT_STATUS.md의 V14 절을 참고한다.

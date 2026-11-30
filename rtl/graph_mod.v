@@ -60,6 +60,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     assign cpu_in_view=cpu_visible && cpu_screen_x<650 && cpu_screen_y<480;
     wire [11:0] sprite;
     wire [9:0] sprite_foot;
+    wire sprite_log;
     reg [9:0] prev_x,prev_top;
     reg [2:0] hop;
     wire [3:0] lift;
@@ -81,7 +82,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     input_ctrl u_input(clk,rst,frame_tick,key,key_pulse,command);
     game_core #(.SCROLL_FRAMES(SCROLL_FRAMES),.PIPE(PIPE)) u_game(clk,rst,frame_tick,key,command,world_x[9:0],world_y,state,difficulty,
         player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,row_pixel,object_pixel,
-        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot);
+        started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot,sprite_log);
     reg [2:0] rank_mode;
     always @(posedge clk or posedge rst) begin
         if (rst) rank_mode<=0;
@@ -116,21 +117,21 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
     assign rank_valid_raw=(rank_mode==0) ? rank_valid_0 : (rank_mode==1) ? rank_valid_1 : (rank_mode==2) ? rank_valid_2 : (rank_mode==3) ? rank_valid_3 : rank_valid_4;
     assign rank_valid=(rank_game==0 && rank_valid_raw);
     // Keep ground, HUD coordinates and sprite lookup on the same pixel.
-    wire [53:0] ground_1,ground_2;
+    wire [55:0] ground_1,ground_2;
 
     wire [11:0] draw_world;
     wire [2:0] draw_terrain;
-    wire draw_object,draw_small,draw_warning,draw_land,draw_extended;
+    wire draw_object,draw_small,draw_warning,draw_land,draw_extended,draw_retired,draw_edge;
     wire [4:0] draw_row,draw_col;
     wire [3:0] draw_style;
-    pixel_stage #(.WIDTH(54),.PIPE(PIPE)) u_ground_1(clk,
+    pixel_stage #(.WIDTH(56),.PIPE(PIPE)) u_ground_1(clk,
         {scan_x,scan_y,world_x,terrain,object_on,small_car_on,warning_on,land_visible,
-         (world_x<640 && (world_y<1040 || world_y>=3520)),row_pixel,object_pixel,lane_style},ground_1);
-    pixel_stage #(.WIDTH(54),.PIPE(PIPE)) u_ground_2(clk,ground_1,ground_2);
+         (world_x<640 && (world_y<1040 || world_y>=3520)),(world_y>=480 && world_y<1040),(world_y>=480 && world_y<483),row_pixel,object_pixel,lane_style},ground_1);
+    pixel_stage #(.WIDTH(56),.PIPE(PIPE)) u_ground_2(clk,ground_1,ground_2);
     assign {draw_x,draw_y,draw_world,draw_terrain,draw_object,draw_small,draw_warning,
-            draw_land,draw_extended,draw_row,draw_col,draw_style}=ground_2;
+            draw_land,draw_extended,draw_retired,draw_edge,draw_row,draw_col,draw_style}=ground_2;
     vga_renderer u_renderer(draw_x,draw_y,state,(state==5 ? rank_mode : difficulty),px,py,draw_terrain,draw_object,draw_small,draw_warning,
-        draw_row,draw_col,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,draw_land,lift,draw_world,draw_style,draw_extended,sprite,sprite_foot);
+        draw_row,draw_col,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,draw_land,lift,draw_world,draw_style,draw_extended,sprite,sprite_foot,sprite_log,draw_retired,draw_edge);
     score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);

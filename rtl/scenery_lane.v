@@ -1,5 +1,7 @@
 // Sample one screen-facing sprite along the projected centre of a lane.
-module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,train_count,pixel,foot,clk);
+module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,train_count,pixel,foot,clk,is_log);
+    output is_log;
+    parameter SIGNAL_COL=10;
     parameter PIPE=0;
     input clk;
     input [9:0] x,offset;
@@ -38,7 +40,7 @@ module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,tra
     assign along=((kind==2 || kind==4) && sample_mask[previous]) ?
                  ((kind==4 && sample_mask[following]) ? {2'b01,local_x[3:0]} : {1'b1,local_x[4:0]}) :
                  {1'b0,local_x[4:0]};
-    assign u=along;
+    assign u=(sample_terrain==3) ? {1'b0,anchor[4:0]} : along;
     assign line={!near_lane,sample_row};
     wire [10:0] train_front,train_col;
     wire [11:0] train_rgb,scenery_rgb;
@@ -54,10 +56,29 @@ module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,tra
                      sample_time<276 && train_col<128);
     wire [9:0] depth;
     assign depth=10'd16+(near_lane ? 32 : 0)-sample_row;
+    wire signal_tile,signal_sample,warning_sample;
+    assign signal_tile=(sample_terrain==3 && anchor<640 && anchor[9:5]==SIGNAL_COL);
+    pixel_stage #(.WIDTH(2),.PIPE(PIPE)) u_signal_stage(clk,
+        {signal_tile,(sample_time>=120 && sample_time<276)},{signal_sample,warning_sample});
     pixel_stage #(.WIDTH(33),.PIPE(PIPE)) u_address_stage(clk,
         {art_kind,u,line,train_col[6:0],train_on,depth},
         {rom_kind,rom_u,rom_line,rom_train_col,rom_train_on,foot});
     valley_train u_train(rom_train_col,rom_line,train_rgb);
     scenery_rom u_rom(rom_kind,rom_u,rom_line,scenery_rgb);
-    assign pixel=rom_train_on ? train_rgb : scenery_rgb;
+    reg [11:0] signal_rgb;
+    always @(*) begin
+        signal_rgb=0;
+        if (signal_sample) begin
+            if (rom_u>=10 && rom_u<=22 && rom_line>=45 && rom_line<=49) signal_rgb=12'h343;
+            if (rom_u>=15 && rom_u<=17 && rom_line>=21 && rom_line<=46) signal_rgb=12'h888;
+            if (rom_u>=11 && rom_u<=21 && rom_line>=5 && rom_line<=23) signal_rgb=12'h223;
+            if (rom_u>=14 && rom_u<=18 && rom_line>=8 && rom_line<=12)
+                signal_rgb=warning_sample ? 12'hF32 : 12'h511;
+            if (rom_u>=14 && rom_u<=18 && rom_line>=16 && rom_line<=20)
+                signal_rgb=warning_sample ? 12'h142 : 12'h3E5;
+        end
+    end
+    assign pixel=(rom_train_on && train_rgb!=0) ? train_rgb :
+                 (signal_sample ? signal_rgb : scenery_rgb);
+    assign is_log=(rom_kind==4);
 endmodule
