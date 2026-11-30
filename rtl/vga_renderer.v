@@ -58,6 +58,11 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     assign csy=y-cpu_top-21-(csx>>2);
     wire grid_line;
     assign grid_line=(world_x[4:0]==0 || row_pixel==0) && x%3==0;
+    // On every third scanline floor(4*y/3) advances by two world pixels.
+    // Remainder 1 then means this screen pixel crossed the tile boundary.
+    wire grass_dot;
+    assign grass_dot=grid_line || (x%3==0 && y%3==0 &&
+                                  (world_x[4:0]==1 || row_pixel==1));
     wire [11:0] above_bank,sky_pixel;
     wire [5:0] skyline_row;
     assign above_bank=0-world_x;
@@ -71,7 +76,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
         case (terrain)
             0: begin
                 rgb=12'h684;
-                if (grid_line) rgb=12'h674;
+                if (grass_dot) rgb=12'h563;
 
             end
             1: begin

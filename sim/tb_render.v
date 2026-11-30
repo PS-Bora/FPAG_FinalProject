@@ -87,10 +87,17 @@ module tb_render;
         // Uniform neighbouring grass tiles, one dot and a two-pixel gap.
         test_sprite=0; player_x=500; x=33; y=250; terrain=0;
         row_pixel=0; object_pixel=1;
-        #1 if (rgb!==12'h674) $display("FAIL grass dot");
+        #1 if (rgb!==12'h563) $display("FAIL grass dot");
         x=34; #1 if (rgb!==12'h684) $display("FAIL dot gap");
         x=35; lane_style[3]=!lane_style[3];
         #1 if (rgb!==12'h684) $display("FAIL alternating grass");
+        // Both diagonal families must survive a skipped zero on the right.
+        x=501; y=120; row_pixel=1;
+        #1 if (rgb!==12'h563) $display("FAIL upper right grass crossing");
+        y=121; #1 if (rgb!==12'h684) $display("FAIL two-pixel thick edge");
+        x=513; y=330; row_pixel=16;
+        #1 if (rgb!==12'h563) $display("FAIL lower right grass crossing");
+        x=514; #1 if (rgb!==12'h684) $display("FAIL right grass dot gap");
         land=0; extended=1; retired=1;
         #1 if (rgb!==12'h342) $display("FAIL retired grass");
         test_sprite=12'hA86;
