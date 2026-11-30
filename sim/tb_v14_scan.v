@@ -6,13 +6,12 @@ module tb_v14_scan;
     reg clk_board,rst;
     wire [7:0] key_io;
     wire [3:0] r,g,b,led;
-    wire vs,hs,cat;
-    wire [6:0] ssd;
-    top u_top(clk_board,rst,key_io,r,g,b,vs,hs,ssd,cat,led);
+    wire vs,hs;
+    top u_top(clk_board,rst,key_io,r,g,b,vs,hs,led);
     assign key_io[7:4]=4'b1111;
     wire [11:0] reference_rgb;
     graph_mod u_reference(u_top.clk,u_top.rst,u_top.x,u_top.y,
-        u_top.key,u_top.key_pulse,reference_rgb,,,);
+        u_top.key,u_top.key_pulse,reference_rgb,);
     reg [17:0] first,second,third,fourth;
     reg [3:0] valid;
     reg capturing;

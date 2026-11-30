@@ -1,0 +1,14 @@
+Crossy Road V17 / Zybo Z7-20 / xc7z020clg400-1
+
+보드 실행
+1. 보드에 기존 VGA 모니터와 키패드, 전원, USB JTAG 케이블을 연결합니다.
+2. Vivado Hardware Manager > Open Target > Auto Connect에서 xc7z020을 선택합니다.
+3. Program Device에서 Crossy_Road_V17_Zybo_Z7_20.bit를 선택합니다.
+4. 홈에서 키패드 8로 일반 모드를 시작합니다. 8은 앞으로, F는 뒤로, 0/E는 좌우입니다.
+
+점수는 VGA 화면에 표시합니다. 7세그먼트 연결은 필요하지 않습니다.
+
+소스 재빌드
+소스 ZIP을 새 영문 경로에 푼 뒤 Vivado 2020.2 Command Prompt에서 다음을 실행합니다.
+vivado -mode batch -source build.tcl
+생성된 보드 파일은 project/v17.runs/impl_1/top.bit입니다.

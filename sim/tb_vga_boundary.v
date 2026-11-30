@@ -3,10 +3,9 @@ module tb_vga_boundary;
     reg clk_board, rst;
     wire [7:0] key_io;
     wire [3:0] r,g,b,led;
-    wire vsync,hsync,cat;
-    wire [6:0] ssd;
+    wire vsync,hsync;
     reg committed, active_commit;
-    top u_top(clk_board,rst,key_io,r,g,b,vsync,hsync,ssd,cat,led);
+    top u_top(clk_board,rst,key_io,r,g,b,vsync,hsync,led);
     assign key_io[7:4]=4'b1111;
     always #4 clk_board=~clk_board;
     always @(posedge u_top.clk) begin

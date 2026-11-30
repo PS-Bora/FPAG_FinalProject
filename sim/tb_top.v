@@ -5,9 +5,8 @@ module tb_top;
     reg [3:0] row;
     wire [7:0] key_io;
     wire [3:0] red,green,blue,led;
-    wire vsync,hsync,ssdcat;
-    wire [6:0] ssd;
-    top u_top(clk_board,reset_poweron,key_io,red,green,blue,vsync,hsync,ssd,ssdcat,led);
+    wire vsync,hsync;
+    top u_top(clk_board,reset_poweron,key_io,red,green,blue,vsync,hsync,led);
     assign key_io[7:4]=row;
     always #4 clk_board=~clk_board;
     always @(*) begin

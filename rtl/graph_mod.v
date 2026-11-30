@@ -1,12 +1,10 @@
-module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
+module graph_mod(clk,rst,x,y,key,key_pulse,rgb,led);
     parameter PIPE=0;
     parameter SCROLL_FRAMES=384;
     input clk,rst;
     input [9:0] x,y;
     input [4:0] key,key_pulse;
     output [11:0] rgb;
-    output [6:0] ssd;
-    output ssdcat;
     output [3:0] led;
     wire frame_tick,object_on,small_car_on,warning_on,started,record_score,rank_valid;
     wire [4:0] command,row_pixel,object_pixel;
@@ -132,7 +130,6 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
             draw_land,draw_extended,draw_retired,draw_edge,draw_row,draw_col,draw_style}=ground_2;
     vga_renderer u_renderer(draw_x,draw_y,state,(state==5 ? rank_mode : difficulty),px,py,draw_terrain,draw_object,draw_small,draw_warning,
         draw_row,draw_col,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,rgb,rank_game,cpu_in_view,cx,cy,caught,draw_land,lift,draw_world,draw_style,draw_extended,sprite,sprite_foot,sprite_log,draw_retired,draw_edge);
-    score_display u_score(clk,rst,dig1,dig0,ssd,ssdcat);
     assign led[0]=(state==1);
     assign led[1]=(state==2);
     assign led[2]=(state==3);

@@ -4,8 +4,6 @@ module tb_v9;
     reg [9:0] x,y;
     reg [4:0] key;
     wire [11:0] rgb;
-    wire [6:0] ssd;
-    wire cat;
     wire [3:0] led;
     reg [31:0] cars,blue;
     reg rightward;
@@ -13,7 +11,7 @@ module tb_v9;
     reg [2:0] level;
     wire [31:0] next_cars,next_blue;
     reg [86:0] snapshot;
-    graph_mod u_graph(clk,rst,x,y,key,key,rgb,ssd,cat,led);
+    graph_mod u_graph(clk,rst,x,y,key,key,rgb,led);
     traffic_step u_traffic(cars,blue,rightward,sample_bits,level,next_cars,next_blue);
     always #10 clk=~clk;
     initial begin

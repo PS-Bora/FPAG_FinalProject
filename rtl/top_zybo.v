@@ -1,12 +1,10 @@
 module top(clk_board, reset_poweron, key_io, red, green, blue,
-           vsync, hsync, ssd, ssdcat, led);
+           vsync, hsync, led);
     parameter SCROLL_FRAMES = 384;
     input clk_board, reset_poweron;
     inout [7:0] key_io;
     output reg [3:0] red, green, blue;
     output reg vsync, hsync;
-    output [6:0] ssd;
-    output ssdcat;
     output [3:0] led;
     wire clk, rst, locked, video_on;
     wire [9:0] x, y;
@@ -20,7 +18,7 @@ module top(clk_board, reset_poweron, key_io, red, green, blue,
     sync_mod u_sync_mod(rst, clk, x, y, video_on, scan_vs, scan_hs);
     keypad #(.SCAN_DIV(25175)) u_keypad(clk, rst, key_io[7:4], key_io[3:0], key_tmp);
     debounce #(.SIZE(17), .BTN_WIDTH(5)) u_debounce(clk, rst, key_tmp, key, key_pulse);
-    graph_mod #(.SCROLL_FRAMES(SCROLL_FRAMES),.PIPE(1)) u_graph(clk, rst, x, y, key, key_pulse, rgb, ssd, ssdcat, led);
+    graph_mod #(.SCROLL_FRAMES(SCROLL_FRAMES),.PIPE(1)) u_graph(clk, rst, x, y, key, key_pulse, rgb, led);
     reg [2:0] active_delay,hs_delay,vs_delay;
     always @(posedge clk or posedge rst) begin
         if (rst) begin

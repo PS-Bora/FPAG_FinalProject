@@ -6,13 +6,11 @@ module tb_smart;
     reg [9:0] x,y;
     reg [4:0] key,key_pulse;
     wire [11:0] rgb;
-    wire [6:0] ssd;
-    wire ssdcat;
     wire [3:0] led;
     reg [9:0] paused_x;
     reg [3:0] paused_y;
     reg [15:0] final_score;
-    graph_mod u_graph(clk,rst,x,y,key,key_pulse,rgb,ssd,ssdcat,led);
+    graph_mod u_graph(clk,rst,x,y,key,key_pulse,rgb,led);
     always #20 clk=~clk;
     always begin
         #360 x=639; y=479;

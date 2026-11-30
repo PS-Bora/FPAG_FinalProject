@@ -1,3 +1,7 @@
+V17 — Zybo Z7-20
+7세그먼트 회로와 JD 핀 할당을 제거했다. 게임 점수는 VGA에서 확인한다.
+보드 실행 파일과 전체 재빌드 소스는 deliverables/v17/에 있다.
+
 V16 — Zybo Z7-20
 초원의 점선 표시를 개선한 보드 파일과 실행 안내는 deliverables/v16/Crossy_Road_V16_board.zip에 있다. 같은 폴더에 전체 재빌드용 소스 ZIP이 있다.
 
