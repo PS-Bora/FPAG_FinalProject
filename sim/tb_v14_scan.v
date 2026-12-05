@@ -1,6 +1,5 @@
 `timescale 1ns / 1ps
-// Compare the physical VGA outputs, including both syncs and blanking,
-// with the same pixel before the four register stages.
+
 module tb_v14_scan;
     parameter RIDING=0;
     reg clk_board,rst;
@@ -29,7 +28,7 @@ module tb_v14_scan;
         force u_top.u_graph.u_game.train_count=(RIDING ? 226 : 140); force u_reference.u_game.train_count=(RIDING ? 226 : 140);
         #1000 rst=0;
         @(negedge u_top.rst);
-        // Exercise a leftward road (10) and a rightward road (1) in this frame.
+
         u_top.u_graph.u_game.direction[10]=0;
         u_reference.u_game.direction[10]=0;
         #40000000 $display("FAIL scan timeout"); $finish;

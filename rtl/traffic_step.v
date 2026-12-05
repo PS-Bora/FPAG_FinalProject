@@ -1,4 +1,3 @@
-// Advance a 32-tile road ring by one tile. Tile 26 is always off screen.
 module traffic_step(mask, blue, rightward, random_bits, level, next_mask, next_blue);
     input [31:0] mask,blue;
     input rightward;

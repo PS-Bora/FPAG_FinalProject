@@ -14,7 +14,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     input [3:0] dig3,dig2,dig1,dig0,rank_index;
     input [15:0] rank_score;
     output reg [11:0] rgb;
-    input [3:0] lane_style; // 윗면, 진행 방향, 왼쪽 끝, 오른쪽 끝
+    input [3:0] lane_style;
     input land_visible,extended_land;
     input [3:0] lift;
     input [11:0] world_x;
@@ -37,7 +37,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
         (player_py>=10 || (x>=player_x-4 && x<player_x+7)) &&
         (player_py<23 || (x>=player_x-6 && x<player_x-2) || (x>=player_x+2 && x<player_x+6));
     text_renderer u_text(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index,rank_score,rank_valid,panel_on,text_on,char_addr,rank_game,caught);
-    // Center each 5x7 glyph in its 16x32 cell using 2x3 screen pixels.
+
     reg [3:0] glyph_row;
     always @(*) begin
         case (y[4:0])
@@ -58,8 +58,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
     assign csy=y-cpu_top-21-(csx>>2);
     wire grid_line;
     assign grid_line=(world_x[4:0]==0 || row_pixel==0) && x%3==0;
-    // On every third scanline floor(4*y/3) advances by two world pixels.
-    // Remainder 1 then means this screen pixel crossed the tile boundary.
+
     wire grass_dot;
     assign grass_dot=grid_line || (x%3==0 && y%3==0 &&
                                   (world_x[4:0]==1 || row_pixel==1));
@@ -116,7 +115,7 @@ module vga_renderer(x,y,state,difficulty,player_x,player_top,terrain,object_on,s
             rgb={1'b0,rgb[11:9],1'b0,rgb[7:5],1'b0,rgb[3:1]};
             if (exit_edge) rgb=12'h243;
         end else if (!land_visible && !extended_land) rgb=12'hADE;
-        // Both banks are world-space lines parallel to the direction of travel.
+
         if (world_x[11]) begin
             rgb=sky_pixel;
         end else if (world_x>=640) begin

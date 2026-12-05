@@ -10,7 +10,7 @@ module top(clk_board, reset_poweron, key_io, red, green, blue,
     wire [9:0] x, y;
     wire [4:0] key_tmp, key, key_pulse;
     wire [11:0] rgb;
-    // IP Catalog: clk_wiz_0, 125 MHz input, 25.17397 MHz output, reset + locked.
+
     clk_wiz_0 u_clk(.clk_out1(clk), .reset(reset_poweron),
                     .locked(locked), .clk_in1(clk_board));
     assign rst = reset_poweron | (~locked);

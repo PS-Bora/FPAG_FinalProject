@@ -1,8 +1,8 @@
 module keypad #(parameter SCAN_DIV=60000)(
-    input clk, 
-    input rst, 
+    input clk,
+    input rst,
     input [3:0] row,
-    output reg [3:0] col, 
+    output reg [3:0] col,
     output reg [4:0] key
 );
 
@@ -46,12 +46,12 @@ module keypad #(parameter SCAN_DIV=60000)(
                 idx<=0;
                 key <= (seen!=0) ? seen : decoded;
                 seen<=0;
-            end 
+            end
             else begin
                 idx<=idx+1'b1;
                 if(decoded[4]) seen<=decoded;
             end
-         end 
+         end
          else cnt<=cnt+1'b1;
      end
 endmodule

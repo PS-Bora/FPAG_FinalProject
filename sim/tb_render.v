@@ -41,7 +41,7 @@ module tb_render;
         #1 if (rail_rgb!==12'h3E5) $display("FAIL raised green signal");
         terrain=4; x=100; object_on=1; row_pixel=10;
         #10 if (rgb!=12'h5B3) $display("FAIL leaf");
-        // HUD D: PAUSE begins at column 30 (x=480), at y=32.
+
         state=1; difficulty=0; x=480; y=38;
         #10 if (u_renderer.char_addr!=7'h44 || !u_renderer.panel_on) $display("FAIL pause HUD D");
         x=240;
@@ -64,7 +64,7 @@ module tb_render;
         art_kind=2; #1 if (art!==12'hC71) $display("FAIL sprite 2");
         art_kind=3; #1 if (art!==12'h247) $display("FAIL sprite 3");
         art_kind=4; #1 if (art!==12'h854) $display("FAIL sprite 4");
-        // Same carriage column, roof above the rail row and wheels at its foot.
+
         train_time=226; roof=1; rail_x=283; rail_y=26;
         #1 if (rail_rgb!==12'hCCA) $display("FAIL raised train roof");
         roof=0; rail_x=305; rail_y=16;
@@ -73,7 +73,7 @@ module tb_render;
         #1 if (rail_rgb!==0) $display("FAIL train before arrival");
         train_time=276;
         #1 if (rail_rgb!==0) $display("FAIL train after departure");
-        // The head and both feet stay above a platform; upright scenery can occlude them.
+
         state=1; difficulty=0; player_x=300; player_top=190; cpu_visible=0;
         test_sprite=12'h854; platform=1; x=300; y=202;
         #1 if (rgb!==12'hFFF) $display("FAIL log through player head");
@@ -81,17 +81,17 @@ module tb_render;
         #1 if (rgb!==12'hF92) $display("FAIL log through player foot");
         platform=0;
         #1 if (rgb!==12'h854) $display("FAIL upright scenery depth");
-        // Train crosses the lit post at col 336 (front=368, train column=96).
+
         roof=0; rail_y=16; rail_x=336; train_time=226;
         #1 if (rail_rgb!==u_rail.train_rgb || rail_rgb===0) $display("FAIL train crossing post");
-        // Uniform neighbouring grass tiles, one dot and a two-pixel gap.
+
         test_sprite=0; player_x=500; x=33; y=250; terrain=0;
         row_pixel=0; object_pixel=1;
         #1 if (rgb!==12'h563) $display("FAIL grass dot");
         x=34; #1 if (rgb!==12'h684) $display("FAIL dot gap");
         x=35; lane_style[3]=!lane_style[3];
         #1 if (rgb!==12'h684) $display("FAIL alternating grass");
-        // Both diagonal families must survive a skipped zero on the right.
+
         x=501; y=120; row_pixel=1;
         #1 if (rgb!==12'h563) $display("FAIL upper right grass crossing");
         y=121; #1 if (rgb!==12'h684) $display("FAIL two-pixel thick edge");

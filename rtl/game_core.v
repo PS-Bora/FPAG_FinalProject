@@ -1,4 +1,3 @@
-// Crossy Road V5 - Smart Mode. 모든 행의 회로를 직접 전개 (반복문 없음).
 module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     player_x,player_y,player_top,terrain,object_on,small_car_on,warning_on,
     row_pixel,object_pixel,started,rank_scroll,record_score,dig3,dig2,dig1,dig0,rank_game,cpu_visible,cpu_x,cpu_top,caught,lane_style,sprite,sprite_foot,sprite_log);
@@ -7,7 +6,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     output [11:0] sprite;
     output [9:0] sprite_foot;
     parameter PIPE=0;
-    parameter SCROLL_FRAMES = 384; // 자동 스크롤 한 행에 걸리는 프레임
+    parameter SCROLL_FRAMES = 384;
     parameter HOME=3'd0, PLAY=3'd1, PAUSE=3'd2, OVER=3'd3, MENU=3'd4, RANK=3'd5, MODE=3'd6;
     parameter CPU_MOVE_FRAMES=8;
     parameter GRASS=3'd0, ROAD=3'd1, RIVER=3'd2, RAIL=3'd3, LEAF=3'd4;
@@ -17,9 +16,9 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     input [9:0] x;
     input [11:0] y;
     output reg [2:0] state;
-    output reg [2:0] difficulty; // 0 GENERAL, 1 EASY, 2 SMART, 3 NORMAL, 4 HARD
+    output reg [2:0] difficulty;
     output reg [9:0] player_x;
-    output reg [3:0] player_y; // 1~15: 화면 행, 0: 위쪽 예비 행
+    output reg [3:0] player_y;
     output [9:0] player_top;
     output [2:0] terrain;
     output object_on,small_car_on,warning_on;
@@ -39,7 +38,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     reg [7:0] cpu_timer;
     reg [2:0] cpu_last;
     reg [3:0] run_length;
-    // Smart 모드에서는 기존 CPU 판단기를 파란 닭 한 마리의 자동 조작에 재사용.
+
     reg [2:0] smart_choice, frame_smart_choice;
     reg [4:0] frame_command;
     reg frame_move, frame_cpu, frame_collision, frame_commit;
@@ -72,7 +71,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     reg [31:0] mask [0:15];
     reg [31:0] blue_mask [0:15];
     reg direction [0:15];
-    reg lane_fast [0:15]; // 행 생성 시 결정한 속도, 스크롤과 함께 이동
+    reg lane_fast [0:15];
     reg [9:0] offset [0:15];
     wire [9:0] next_offset [0:15];
     wire [2:0] speed [0:15];
@@ -106,7 +105,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     reg [15:0] move_distance;
     reg [31:0] test_mask,test_blue,tree_mask;
     reg carry_out,crash;
-    // BCD 숫자의 대소 비교: 30점마다 확률을 한 단계 올림 (최대 6/8).
+
     assign score_bcd = {dig3,dig2,dig1,dig0};
     always @(*) begin
         if (score_bcd>=16'h0180) chance_level=3'd6;
@@ -117,7 +116,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         else if (score_bcd>=16'h0030) chance_level=3'd1;
         else chance_level=3'd0;
     end
-    // 서로 다른 LFSR 비트를 비교하여 행 단위로 선택.
+
     assign new_fast = (random_reg[10:8] < chance_level);
     assign new_dense = (random_reg[13:11] < chance_level);
     assign new_short = (random_reg[15:13] < chance_level);
@@ -218,7 +217,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign moved_mask[15]=(kind[15]==ROAD && next_offset[15][9:5]!=0) ? stream_mask_15 : mask[15];
     assign moved_blue[15]=(kind[15]==ROAD && next_offset[15][9:5]!=0) ? stream_blue_15 : blue_mask[15];
     assign stored_offset[15]=(kind[15]==ROAD) ? {5'd0,next_offset[15][4:0]} : next_offset[15];
-    // {terrain, orange/log mask, blue mask, pixel offset, direction, train time}
+
     reg [86:0] departing;
     reg [86:0] history [0:17];
     reg [4:0] history_count;
@@ -300,7 +299,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign {view_kind[31],view_mask[31],view_blue[31],view_offset[31],view_dir[31],view_train[31]}=(history_count>15) ? history[15] : 87'd0;
     assign {view_kind[32],view_mask[32],view_blue[32],view_offset[32],view_dir[32],view_train[32]}=(history_count>16) ? history[16] : 87'd0;
     assign {view_kind[33],view_mask[33],view_blue[33],view_offset[33],view_dir[33],view_train[33]}=(history_count>17) ? history[17] : 87'd0;
-    // 화면 위의 32픽셀짜리 예비 행을 포함해서 좌표 변환.
+
     assign map_y = y + 11'd32 - scroll_px;
     wire [9:0] surface_x;
     assign render_row=map_y[10:5];
@@ -353,13 +352,13 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign frozen_train_active=departing[8:0]>=180 && departing[8:0]<276;
     assign frozen_train_pos=(departing[8:0]-11'd180)<<3;
     assign next_train_pos = (next_train_count-11'd180)<<3;
-    // 빨간 신호는 경고 1초 + 기차 통과 동안 켜짐.
+
     assign warning_on = (terrain==RAIL && display_train>=120 && display_train<276);
     assign object_on = !incoming && ((terrain==RAIL) ?
         (train_active && x+11'd128>=train_pos && x+11'd128<train_pos+11'd128) :
         render_mask[render_x[9:5]]);
     assign small_car_on = !incoming && (terrain==ROAD && render_blue[render_x[9:5]]);
-    // 대기 구역을 벗어난 이후에만 자동 카메라가 작동.
+
     assign begin_run = (state==PLAY && !started && move_y<=11);
     assign auto_pixel = (scroll_count >= ((SCROLL_FRAMES+31)/32)-1);
     assign move_center = ({1'b0,move_y,5'b0}-11'd32)+scroll_px+11'd16;
@@ -369,7 +368,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     assign scroll_sum = {1'b0,scroll_px}+{1'b0,scroll_step};
     assign shift_row = scroll_sum>=32;
     assign next_scroll_px = scroll_sum[4:0];
-    // A는 홈, MODE의 1/2/5는 게임, C는 새 게임. B는 이전 페이지.
+
     assign reset_map = ((state==MODE && (frame_command==5'h11 || frame_command==5'h12 || frame_command==5'h13 || frame_command==5'h14 || frame_command==5'h15)) ||
                         ((state==PAUSE || state==OVER) && frame_command==5'h1C) ||
                         ((state!=HOME) && frame_command==5'h1A && state!=PLAY) ||
@@ -458,7 +457,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
 
     reg [2:0] queued_kind;
     assign advance_row=frame_commit && state==PLAY && frame_command!=5'h1D && !player_crash && shift_row;
-    // 도로와 통나무 강은 각각 최대 8행. 고정 잎은 초원 사이 한 행만.
+
     always @(*) begin
         queued_kind=GRASS;
         if (preview[19]==GRASS) begin
@@ -486,7 +485,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
                     3: new_mask=20'h990B3;
                     default: new_mask=0;
                 endcase
-                // 빈 초원도 섞고 중앙 3칸 통로 유지.
+
                 if (random_reg[8] || kind[0]==LEAF) new_mask=0;
             end
             ROAD: begin new_mask=seed_cars; new_blue=seed_blue; end
@@ -496,13 +495,12 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             end
             LEAF: begin
                 new_mask=random_reg[6] ? 20'hAAAAA : 20'h55555;
-                new_direction=0; // 잎은 고정 발판
+                new_direction=0;
             end
             default: new_mask=0;
         endcase
     end
 
-    // 키 입력, 나무 차단, 물 위 이동, 충돌을 다음 프레임 기준으로 계산.
     always @(*) begin
         move_x=player_x; move_y=player_y; move_distance=distance;
         if (move_command==5'h18 && player_y>1 && (state!=HOME || player_y>12)) begin
@@ -513,7 +511,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             if (distance!=0) move_distance=distance-1'b1;
         end else if (move_command==5'h10 && player_x>=42) move_x=player_x-32;
         else if (move_command==5'h1E && player_x<=598) move_x=player_x+32;
-        // 하차 목적 칸 중심을 먼저 정한 뒤 그 좌표로 나무와 충돌을 검사한다.
+
         if (move_y!=player_y && (kind[player_y]==RIVER || kind[move_y]==LEAF))
             move_x={move_x[9:5],5'b10000};
         tree_l=move_x-10; tree_r=move_x+9; tree_mask=mask[move_y];
@@ -546,11 +544,10 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         end else if (kind[move_y]==RAIL) begin
             if ((departing_valid && move_y==15 ? frozen_train_active : next_train_active) && test_r+11'd128>=(departing_valid && move_y==15 ? frozen_train_pos : next_train_pos) && test_l+11'd128<(departing_valid && move_y==15 ? frozen_train_pos : next_train_pos)+11'd128) crash=1;
         end
-        // 화면 아래로 캐릭터 중심이 사라지면 종료 (행 인덱스 overflow 방지).
+
         if (move_center+scroll_step>=480) crash=1;
     end
 
-    // 페이지 FSM: 게임 선택과 모드 선택은 분리한다.
     always @(posedge clk or posedge rst) begin
         if (rst) begin state<=HOME; difficulty<=0; rank_scroll<=0; rank_game<=0; caught<=0; end
         else if (frame_commit) begin
@@ -605,7 +602,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             endcase
         end
     end
-    // 최상단의 같은 지형 연속 길이. 행이 실제 생성될 때만 변경한다.
+
     always @(posedge clk or posedge rst) begin
         if (rst) run_length<=1;
         else if (frame_commit) begin
@@ -683,7 +680,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             preview[19]<=queued_kind;
         end
     end
-    // 맵 초기화/이동. 두 초기화 경로의 내용은 동일하다.
+
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             kind[0]<=GRASS; mask[0]<=20'h72071; blue_mask[0]<=20'h00000; direction[0]<=0; offset[0]<=0; lane_fast[0]<=0;
@@ -759,7 +756,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             end
         end
     end
-    // 플레이어, 카메라, 점수 레지스터.
+
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             player_x<=336; player_y<=15; started<=0; scroll_count<=0; scroll_px<=0; follow_camera<=0;
@@ -806,21 +803,18 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             end
         end
     end
-    // 파란 닭: 5개 후보를 병렬 검사하고 거리/위험도 기준으로 선택한다.
-    // CPU_MOVE_FRAMES만 변경해도 반응 속도를 조정할 수 있다.
+
     wire tag_mode;
     assign tag_mode=(difficulty==1 || difficulty==3 || difficulty==4);
     assign cpu_visible = (tag_mode && cpu_active && state==PLAY);
     assign cpu_top = ({1'b0,cpu_y,5'b0}-10'd32)+scroll_px;
     assign player_crash = frame_crash || frame_caught;
-    // 술래잡기: CPU 좌표 -> 플레이어 다음 위치.
-    // Smart: 플레이어 레지스터에 저장된 파란 닭 좌표 -> 화면 위쪽(0행).
-    // 0행은 이동 불가한 예비 행이므로 목표의 방향만 나타낸다.
+
     assign ai_x=smart_mode ? player_x : cpu_x;
     assign ai_y=smart_mode ? player_y : cpu_y;
     assign ai_target_x=smart_mode ? ((kind[ai_y]==GRASS) ? 10'd320 : player_x) : easy_target_x;
     assign ai_target_y=smart_mode ? 4'd0 : easy_target_y;
-    // 화면 이탈 검사는 15행에서만 가능. 그 행에는 빠른 카메라가 작동하지 않는다.
+
     assign ai_scroll_step=smart_mode ? ((started && auto_pixel) ? 5'd1 : 5'd0) : easy_scroll_step;
     wire cpu_move_due;
     assign cpu_move_due = (difficulty==1) ? (cpu_timer>=3*CPU_MOVE_FRAMES-1) :
@@ -893,7 +887,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         (departing_valid && cand_right_y==15 ? frozen_train_pos : next_train_pos),
         scroll_px,ai_scroll_step,ai_target_x,ai_target_y,(cpu_last==3'd3 ? 12'd12 : 12'd0),
         out_right_x,safe_right,cost_right);
-    // 한 칸 옆으로 이동한 뒤 전진/후진 가능한지도 조사해 우회로에 가산점을 준다.
+
     wire [3:0] probe_y;
     wire probe_legal, direct_safe, probe_left_safe, probe_right_safe;
     wire [9:0] probe_left_x,probe_right_x;
@@ -936,7 +930,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     reg [2:0] detour;
     always @(*) begin
         detour=0;
-        // 벽을 오른손에 두고 오른쪽, 직진, 왼쪽, 후진 순서로 안전한 칸을 찾는다.
+
         case (cpu_last)
             1: begin
                 if (safe_right) detour=4;
@@ -969,7 +963,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             end
         endcase
         if (following_wall && ai_y==wall_row && !forward_tree && safe_up) detour=1;
-        // 긴 벽 옆에서는 같은 방향을 유지하고, 막힌 끝에서만 돌아선다.
+
         if (forward_tree && cpu_last!=2 && (safe_left || safe_right)) begin
             if (cpu_last==3 && safe_left) detour=3;
             else if (cpu_last==4 && safe_right) detour=4;
@@ -977,7 +971,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             else detour=4;
         end
     end
-    // 후보 계산과 최종 비교 사이에 픽셀 클럭 레지스터를 둔다.
+
     reg safe_wait_q, safe_up_q, safe_down_q, safe_left_q, safe_right_q;
     reg [9:0] out_wait_x_q, out_up_x_q, out_down_x_q, out_left_x_q, out_right_x_q;
     reg [11:0] cost_wait_q, cost_up_q, cost_down_q, adjust_left_cost_q, adjust_right_cost_q;
@@ -1016,7 +1010,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
     always @(*) begin
         cpu_next_x=out_wait_x_q; cpu_next_y=ai_y;
         cpu_choice=0; cpu_safe=safe_wait_q; cpu_cost=cost_wait_q;
-        // 이동 주기가 되거나 제자리가 위험하면 회피 동작 허용.
+
         if (cpu_move_due || !safe_wait_q) begin
             if (safe_up_q && (!cpu_safe || cost_up_q<cpu_cost)) begin
                 cpu_next_x=out_up_x_q; cpu_next_y=cand_up_y;
@@ -1047,19 +1041,17 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             end
         end
     end
-    // 픽셀 클럭으로 결정 결과를 저장하여 조합회로의 피드백을 차단한다.
-    // 프레임 끝에서 이 결과를 명령과 함께 보관한다.
+
     always @(posedge clk or posedge rst) begin
         if (rst) smart_choice<=0;
         else if (state!=PLAY || !smart_mode) smart_choice<=0;
         else smart_choice<=cpu_choice;
     end
-    // 두 닭의 가로 영역이 겹치고 같은 행에 있으면 술래잡기 종료.
+
     assign cpu_caught = (tag_mode && cpu_active && started && cpu_safe &&
                          cpu_next_y==easy_target_y &&
                          cpu_next_x+11'd20>easy_target_x && easy_target_x+11'd20>cpu_next_x);
-    // 장애물 충돌 또는 화면 이탈 시 CPU는 뒤쪽 안전 초원에서 재등장한다.
-    // 플레이어보다 앞에 순간이동하지 않는다.
+
     wire spawn15,spawn14,spawn13;
     assign spawn15=(move_y<15 && scroll_px+scroll_step<16 && !shift_row && kind[15]==GRASS && !mask[15][10]);
     assign spawn14=(move_y<14 && !shift_row && kind[14]==GRASS && !mask[14][10]);
@@ -1070,7 +1062,7 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
             if (reset_map || state==HOME || state==MENU || state==MODE) begin
                 cpu_active<=0; cpu_x<=336; cpu_y<=15; cpu_timer<=0; cpu_last<=0;
             end else if (state==PLAY && smart_mode && frame_command!=5'h1D && !player_crash) begin
-                cpu_active<=0; // Smart에서는 두 번째 닭을 만들지 않는다.
+                cpu_active<=0;
                 if (frame_smart_choice!=0 || cpu_move_due) cpu_timer<=0;
                 else cpu_timer<=cpu_timer+1'b1;
                 if (frame_smart_choice!=0) cpu_last<=frame_smart_choice;
@@ -1099,7 +1091,6 @@ module game_core(clk,rst,frame_tick,key,command,x,y,state,difficulty,
         end
     end
 
-    // 마지막 유효 픽셀에서 명령을 보관하고 블랭킹에서 네 클럭 뒤 반영한다.
     always @(posedge clk or posedge rst) begin
         if (rst) begin
             frame_move<=0; frame_cpu<=0; frame_collision<=0; frame_commit<=0;

@@ -25,7 +25,7 @@ module tb_cpu;
         #1 if (u_game.cpu_move_due!==0) $display("FAIL normal early");
         u_game.cpu_timer=15;
         #1 if (u_game.cpu_move_due!==1) $display("FAIL normal period");
-        // Simulation-only setup: player ahead on grass, CPU behind.
+
         #1;
         u_game.state=1; u_game.difficulty=4; u_game.started=1;
         u_game.player_y=11; u_game.player_x=336;
@@ -34,14 +34,14 @@ module tb_cpu;
         #40 frame_tick=0;
         #160;
         #1 if (u_game.cpu_y!=12 || cpu_x!=336 || state!=1) $display("FAIL pursue up");
-        // Obstacle directly ahead: choose a lateral detour, not the tree.
+
         u_game.cpu_y=13; u_game.cpu_x=336; u_game.cpu_timer=7;
         u_game.kind[12]=0; u_game.mask[12]=20'h00400;
         frame_tick=1;
         #40 frame_tick=0;
         #160;
         #1 if (u_game.cpu_y!=13 || (cpu_x!=304 && cpu_x!=368)) $display("FAIL tree detour");
-        // Paused CPU should remain stationary.
+
         command=5'h1D; frame_tick=1;
         #40 frame_tick=0; command=0;
         #160;
@@ -54,13 +54,13 @@ module tb_cpu;
         #40 frame_tick=0; command=0;
         #160;
         #1 if (state!=1 || !cpu_visible) $display("FAIL resume");
-        // Touch player: record the score and set capture reason.
+
         u_game.cpu_y=11; u_game.cpu_x=336; u_game.cpu_timer=7;
         frame_tick=1;
         #40 frame_tick=0;
         #160;
         #1 if (state!=3 || !caught) $display("FAIL capture state");
-        // Restart same mode; clear capture and CPU state.
+
         command=5'h1C; frame_tick=1;
         #40 frame_tick=0; command=0;
         #160;
@@ -71,7 +71,7 @@ module tb_cpu;
         #81 if (u_game.cpu_choice!==4) $display("FAIL smart recenter from left");
         u_game.player_x=560;
         #81 if (u_game.cpu_choice!==3) $display("FAIL smart recenter from right");
-        // 다섯 칸 벽을 따라 왼쪽 끝으로 이동한 뒤 열린 앞 행으로 진입한다.
+
         u_game.player_x=336; u_game.player_y=13;
         u_game.kind[13]=0; u_game.mask[13]=0;
         u_game.mask[12]=20'h01F00; u_game.following_wall=0; u_game.cpu_last=1;

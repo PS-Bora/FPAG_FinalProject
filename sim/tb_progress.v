@@ -17,7 +17,7 @@ module tb_progress;
     initial begin
         clk=0; rst=1; frame_tick=0; key=0; command=0; x=0; y=0;
         #80 rst=0;
-        // 점수 구간 경계와 확률 비교.
+
         u_game.random_reg=16'h0003;
         #10;
         if (u_game.chance_level!=0 || u_game.new_fast || u_game.new_dense || u_game.new_short) $display("FAIL zero score");
@@ -45,7 +45,7 @@ module tb_progress;
         #10 if (u_game.chance_level!=6) $display("FAIL 9999 score");
         u_game.random_reg=16'h0003;
         #10 if (!u_game.new_fast || !u_game.new_dense || !u_game.new_short || u_game.new_mask!==u_game.seed_cars) $display("FAIL dense fast");
-        // Top row ROAD/RIVER can continue up to eight, then GRASS.
+
         u_game.preview[19]=1; u_game.run_length=7; u_game.random_reg=16'h0010;
         #10 if (u_game.queued_kind!=1) $display("FAIL road 8");
         u_game.run_length=8;
@@ -60,14 +60,13 @@ module tb_progress;
         #10 if (!u_game.new_short || u_game.new_mask!=20'h66798) $display("FAIL short logs");
         u_game.random_reg=16'h3F03;
         #10 if (u_game.new_fast || u_game.new_dense) $display("FAIL probability cap");
-        // Test independence: speed sample 0, density sample 7.
+
         u_game.random_reg=16'h3803;
         #10 if (!u_game.new_fast || u_game.new_dense) $display("FAIL independent samples");
-        // Test real lane speeds with stored fast flag.
+
         u_game.lane_fast[10]=1; u_game.lane_fast[3]=1; u_game.lane_fast[5]=1;
         #10 if (u_game.speed[10]!=4 || u_game.speed[3]!=3 || u_game.speed[5]!=0) $display("FAIL fast lane speed");
-        // Simulate entering a static leaf after having a non-grid X position.
-        // Set up on negedge; do not race the DUT's posedge.
+
         rst=1;
         #80;
         @(negedge clk); rst=0;
@@ -88,7 +87,7 @@ module tb_progress;
         #160;
         #1;
         if (state!=3) $display("FAIL water collision");
-        // 통나무에서 초원으로 이동할 때 중심을 정렬한 뒤 충돌을 검사한다.
+
         u_game.state=1; u_game.started=1; u_game.player_y=8; u_game.player_x=319;
         u_game.kind[8]=2; u_game.mask[8]=20'hFFFFF;
         u_game.kind[7]=0; u_game.mask[7]=0;
@@ -96,7 +95,7 @@ module tb_progress;
         #40 frame_tick=0; command=0;
         #161;
         if (player_y!==7 || player_x!==304 || state!==1) $display("FAIL log dismount center");
-        // The signal blocks a walking body, even with no active train.
+
         u_game.player_y=9; u_game.player_x=336; u_game.train_count=0;
         u_game.kind[8]=3; u_game.frame_command=5'h18;
         #1 if (u_game.move_y!==9 || u_game.move_distance!==u_game.distance)

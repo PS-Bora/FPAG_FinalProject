@@ -19,7 +19,7 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
         panel_on=0; text_on=0; line_text=0;
         rank_num=rank_index+1'b1;
         case (state)
-            0: begin // home: 움직이는 배경 위 안내문
+            0: begin
                 if (row>=2 && row<=6 && col>=6 && col<34) panel_on=1;
                 case (row)
                     2: line_text="              CROSSY ROAD               ";
@@ -30,7 +30,7 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                     default: line_text=0;
                 endcase
             end
-            4: begin // game select
+            4: begin
                 panel_on=1;
                 case (row)
                     2: line_text="              SELECT GAME               ";
@@ -42,7 +42,7 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
                     default: line_text=0;
                 endcase
             end
-            6: begin // mode select
+            6: begin
                 panel_on=1;
                 case (row)
                     2: line_text="       CROSSY ROAD - SELECT MODE        ";
@@ -218,7 +218,7 @@ module text_renderer(x,y,state,difficulty,started,dig3,dig2,dig1,dig0,rank_index
             endcase
         end
         text_on=panel_on;
-        // Include spaces within the line, but keep empty rows transparent.
+
         panel_on=text_on && line_text!=0 && y[4:0]>=2 && y[4:0]<=29;
         case (state)
             0: panel_on=panel_on && col>=7 && col<33;

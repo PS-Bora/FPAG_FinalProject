@@ -1,4 +1,3 @@
-// CPU 후보 하나의 안전 여부와 추격 비용. 기본 비교/가감산/if만 사용.
 module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
     train_active,train_pos,scroll_px,scroll_step,target_x,target_y,penalty,
     result_x,safe,cost);
@@ -49,8 +48,7 @@ module cpu_candidate(x,y,old_y,legal,kind,mask,blue,offset,dir,speed,
                    (train_active && r+11'd128>=train_pos && l+11'd128<train_pos+11'd128)) safe=0;
             default: safe=0;
         endcase
-        // 8프레임 동안 자동차가 이동할 범위도 미리 검사한다.
-        // 최대 이동량 32px: 20px 캐릭터 폭과 합쳐도 52px 이하.
+
         horizon={4'b0,speed,3'b0};
         edge_l=cl; edge_r=cr;
         if (dir) edge_l=cl-horizon;

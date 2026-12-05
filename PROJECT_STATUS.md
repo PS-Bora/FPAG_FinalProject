@@ -1,4 +1,11 @@
-# 현재 상태 — V17
+# 현재 상태 — V18
+
+## 2026-12-05 V18 제출본
+
+rtl/*.v, sim/*.v의 주석과 constraints/zybo.xdc의 주석 행을 제거해 문자 깨짐을 방지했다. V17과 주석 및 공백 정리 후 동일하다. deliverables/v18/Source.zip 전체 ASCII 및 ZIP 무결성 확인. 압축 해제 후 setup.tcl로 프로젝트 생성 또는 새 폴더에서 build.tcl로 재빌드한다.
+
+C:/FPGA/DigitalSystemFinal/source/project/v18.xpr 생성 및 IP 출력 생성 확인. XSim tb_smart는 기본 시간 단위 누락 후 --timescale 1ns/1ps로 재실행하여 실패 없이 종료했다. submission에는 Source.zip과 V17 보드 ZIP과 바이트가 동일한 top.bit만 둔다. 재합성, 타이밍 재측정, 전체 회귀 및 실물 재시험은 생략했다.
+
 
 ## 2026-11-30 V17 7세그먼트 제거
 

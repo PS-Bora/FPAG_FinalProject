@@ -1,5 +1,12 @@
 # 개발 이력
 
+## 2026-12-05 V18 제출본
+
+rtl/*.v, sim/*.v의 주석과 constraints/zybo.xdc의 주석 행을 제거해 문자 깨짐을 방지했다. V17과 주석 및 공백 정리 후 동일하다. deliverables/v18/Source.zip 전체 ASCII 및 ZIP 무결성 확인. 압축 해제 후 setup.tcl로 프로젝트 생성 또는 새 폴더에서 build.tcl로 재빌드한다.
+
+C:/FPGA/DigitalSystemFinal/source/project/v18.xpr 생성 및 IP 출력 생성 확인. XSim tb_smart는 기본 시간 단위 누락 후 --timescale 1ns/1ps로 재실행하여 실패 없이 종료했다. submission에는 Source.zip과 V17 보드 ZIP과 바이트가 동일한 top.bit만 둔다. 재합성, 타이밍 재측정, 전체 회귀 및 실물 재시험은 생략했다.
+
+
 2026-11-29 — V9 최종 설계 보고서를 Word와 PDF로 추가했다. 실제 RTL 발췌, 화면 캡처, 재현 절차, 배선 결과 및 실물 검증 상태를 수록했다. Word에서 내보낸 PDF 15쪽의 페이지 배치를 확인했다. 이번 변경은 문서 작업이며 RTL과 테스트벤치는 기존 V9 기준이다.
 
 이 문서는 이전 소스 패키지 및 대화에서 확정된 기능의 요약이다. 상세 코드 비교는 history/의 ZIP과 docs/의 V1~V4 개발 보고서를 참고한다.

@@ -1,4 +1,3 @@
-// PIPE=0 exposes the same combinational sample to the unit benches.
 module pixel_stage(clk,d,q);
     parameter WIDTH=1, PIPE=1;
     input clk;

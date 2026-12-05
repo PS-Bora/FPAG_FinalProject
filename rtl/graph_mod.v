@@ -20,7 +20,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,led);
     reg [15:0] smart_best;
     wire [15:0] current_score;
     assign current_score={dig3,dig2,dig1,dig0};
-    // Smart 기록은 사람의 기존 순위와 분리하여 저장.
+
     always @(posedge clk or posedge rst) begin
         if (rst) smart_best<=0;
         else if (record_score && difficulty==2 && current_score>smart_best) smart_best<=current_score;
@@ -28,14 +28,14 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,led);
     assign rank_score=(difficulty==2 && state==3) ? smart_best : human_rank_score;
     wire rank_valid_raw;
     assign frame_tick=(x==639 && y==479);
-    // 다이아몬드 투영의 역변환. 음수는 12비트 범위 검사에서 제외한다.
+
     wire [11:0] world_x,world_y;
     wire land_visible;
-    // Both tile axes have the same length and opposite horizontal slopes.
+
     wire [11:0] anchor_x,anchor_y;
     assign anchor_x=168+(player_x>>1);
     assign anchor_y=16+(player_top>>1)+192;
-    // A 48 x 24 diamond leaves both sides of the continuous valley in view.
+
     wire [11:0] view_col,view_row;
     assign view_col=(x*2)/3;
     assign view_row=(y*4)/3;
@@ -47,7 +47,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,led);
     assign land_visible=(world_x<640 && world_y<480);
     wire [9:0] px,py,cx,cy;
     wire [11:0] cpu_screen_x,cpu_screen_y;
-    // Positive biases keep subtraction and division valid at both map edges.
+
     assign px=((12'd1024+player_x-anchor_x-player_top-16+anchor_y)*3)/4-448;
     assign py=((12'd1024+player_x+player_top+16-anchor_x-anchor_y)*3)/8-128;
     assign cpu_screen_x=((12'd1024+cpu_x-anchor_x-cpu_top-16+anchor_y)*3)/4-448;
@@ -114,7 +114,7 @@ module graph_mod(clk,rst,x,y,key,key_pulse,rgb,led);
     assign human_rank_score=(rank_mode==0) ? rank_score_0 : (rank_mode==1) ? rank_score_1 : (rank_mode==2) ? rank_score_2 : (rank_mode==3) ? rank_score_3 : rank_score_4;
     assign rank_valid_raw=(rank_mode==0) ? rank_valid_0 : (rank_mode==1) ? rank_valid_1 : (rank_mode==2) ? rank_valid_2 : (rank_mode==3) ? rank_valid_3 : rank_valid_4;
     assign rank_valid=(rank_game==0 && rank_valid_raw);
-    // Keep ground, HUD coordinates and sprite lookup on the same pixel.
+
     wire [55:0] ground_1,ground_2;
 
     wire [11:0] draw_world;

@@ -29,7 +29,7 @@ module tb_v9;
         #1 if (next_cars[26] || next_blue[26]) $display("FAIL car clearance");
         rightward=0; cars[27]=0;
         #1 if (!next_cars[26] || !next_cars[25]) $display("FAIL leftward complete car");
-        // Write one distinct score per mode through the common record pulse.
+
         @(negedge clk);
         force u_graph.record_score=1;
         u_graph.u_game.difficulty=0; u_graph.u_game.dig0=1;
@@ -71,7 +71,6 @@ module tb_v9;
             $display("FAIL mode 5 scores or crown");
         #99;
 
-        // Preview at world (336,-40), then scroll the same planned lane into row 0.
         u_graph.u_game.state=1; u_graph.u_game.started=1;
         u_graph.u_game.preview[0]=2;
         u_graph.u_game.player_y=3; u_graph.u_game.player_x=336;

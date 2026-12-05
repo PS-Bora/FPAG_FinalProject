@@ -1,4 +1,3 @@
-// 상위 12개 점수. FPGA 리셋 또는 전원 차단 시 초기화.
 module rank_table(clk,rst,record,score,read_index,read_score,valid);
     input clk,rst,record;
     input [15:0] score;

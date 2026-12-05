@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-// Compare slow and crowded spawn probabilities over the same random sequence.
+
 module tb_traffic;
     reg clk;
     reg [15:0] rng;

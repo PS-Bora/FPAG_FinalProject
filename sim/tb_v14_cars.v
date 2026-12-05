@@ -4,8 +4,7 @@ module tb_v14_cars;
     reg [6:0] col;
     reg [5:0] line;
     wire [9:0] scan_x;
-    // Place a two-tile bus across ring slots 31 and 0; leave slot 1 empty.
-    // At col 96 the next vehicle occupies slot 2.
+
     assign scan_x=10'd180+col-16-(line[5] ? 0 : 32)+line[4:0];
     wire [11:0] actual,expected_art;
     wire [9:0] foot;

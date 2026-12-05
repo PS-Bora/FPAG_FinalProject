@@ -1,4 +1,3 @@
-// Sample one screen-facing sprite along the projected centre of a lane.
 module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,train_count,pixel,foot,clk,is_log);
     output is_log;
     parameter SIGNAL_COL=10;
@@ -12,7 +11,7 @@ module scenery_lane(x,row_pixel,near_lane,terrain,mask,blue,offset,direction,tra
     input [31:0] mask,blue;
     output [11:0] pixel;
     output [9:0] foot;
-    // Select the lane data before calculating a sprite address.
+
     wire [9:0] sample_x,sample_offset;
     wire [4:0] sample_row;
     wire [2:0] sample_terrain;
