@@ -170,3 +170,6 @@ Vivado Design Sources에는 루트 rtl의 scenery_lane.v, scenery_rom.v도 필�
 ## GitHub 작업 기준
 
 V5 기준 커밋 `d040999`의 RTL 15개, 테스트벤치 7개와 XDC는 인계본과 해시가 일치했다. 기존 Vivado 프로젝트의 Design Sources는 당시 imports/rtl을 가리킨다. V6 검증에는 현재 작업 트리의 RTL을 복사한 별도 Vivado 프로젝트를 사용했다. 원격은 PS-Bora/FPAG_FinalProject이며 작업별 커밋과 푸시는 AGENTS.md의 GitHub 기록 규칙을 따른다.
+
+## 2026-12-06 V5 2D 화면 복원
+main의 game_core와 vga_renderer를 XSim으로 실행해 일반 모드 VGA 307200픽셀을 docs/v5_2d.png에 저장하고 최근접 방식으로 v5_2d_large.png를 만들었다. 화면 확인 완료. 현재 RTL 및 제출본 변경 없음.
