@@ -173,3 +173,7 @@ V5 기준 커밋 `d040999`의 RTL 15개, 테스트벤치 7개와 XDC는 인계�
 
 ## 2026-12-06 V5 2D 화면 복원
 main의 game_core와 vga_renderer를 XSim으로 실행해 일반 모드 VGA 307200픽셀을 docs/v5_2d.png에 저장하고 최근접 방식으로 v5_2d_large.png를 만들었다. 화면 확인 완료. 현재 RTL 및 제출본 변경 없음.
+
+## V18 Vivado 소스 폴더 제출본
+
+project_01.srcs에 맞춰 V18 Source.zip의 RTL, 테스트벤치, 제약 및 XCI 31개를 deliverables/v18/v18.srcs.zip에 담았다. 기준 폴더와 상대 경로가 일치하고 ZIP의 무결성과 파일 내용이 V18 원본과 일치함을 확인했다. 영문 경로 C:/FPGA/DigitalSystemFinal/v18_srcs에도 폴더와 ZIP을 저장했다. 기존 submission/top.bit가 V17 비트파일과 바이트 단위로 동일함을 확인했다. 새 비트파일 생성이나 Vivado 재빌드는 수행하지 않았다.
